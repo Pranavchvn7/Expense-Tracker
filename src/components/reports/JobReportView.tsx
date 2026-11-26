@@ -39,7 +39,7 @@ export function JobReportView({ r }: { r: JobReport }) {
               <tbody>
                 {r.payments.map((p) => (
                   <tr key={p.id}>
-                    <td data-label="Date">{p.receivedOn.toISOString().slice(0, 10)}</td>
+                    <td data-label="Date">{formatDay(p.receivedOn)}</td>
                     <td data-label="Type">{p.paymentKind ? KIND_LABEL[p.paymentKind] : "Payment"}{p.note && <span className="muted note">{p.note}</span>}</td>
                     <td className="num income" data-label="Amount">+{formatMoney(p.amountMinor, p.currency)}</td>
                   </tr>
@@ -56,7 +56,7 @@ export function JobReportView({ r }: { r: JobReport }) {
               <tbody>
                 {r.costs.map((c) => (
                   <tr key={c.id}>
-                    <td data-label="Date">{c.spentOn.toISOString().slice(0, 10)}</td>
+                    <td data-label="Date">{formatDay(c.spentOn)}</td>
                     <td data-label="Cost">{c.description}<span className="muted note">{c.costKind ? COST_LABEL[c.costKind] : "Cost"}{c.payee ? ` · ${c.payee}` : ""}</span></td>
                     <td className="num" data-label="Amount">{formatMoney(c.amountMinor, c.currency)}</td>
                   </tr>
