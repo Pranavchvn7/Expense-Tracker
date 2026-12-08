@@ -2,11 +2,12 @@ import Link from "next/link";
 import { RowMenu } from "@/components/RowMenu";
 import { ActionForm } from "@/components/ActionForm";
 import { createRule, deleteRule, toggleRule } from "@/actions/recurring";
-import { listRules } from "@/lib/recurring-queries";
+import { listRules, monthlyRecurringTotals } from "@/lib/recurring-queries";
 import { listCategories } from "@/lib/queries";
 import { formatMoney } from "@/lib/money";
+import { formatDay } from "@/lib/job-math";
 import { IconRepeat } from "@/components/icons";
-import { getUserToday } from "@/lib/preferences";
+import { getUserPrefs, getUserToday } from "@/lib/preferences";
 import { parsePaging } from "@/lib/paging";
 import { Pager } from "@/components/Pager";
 import { CategoryTag } from "@/components/CategoryTag";
@@ -20,11 +21,14 @@ export default async function RecurringPage({
 }) {
   const sp = await searchParams;
   const { page, perPage } = parsePaging(sp);
-  const [{ rows: rules, hasNext }, cats, { iso: today }] = await Promise.all([
+  const [{ rows: rules, hasNext }, cats, today, prefs] = await Promise.all([
     listRules(page, perPage),
     listCategories(),
     getUserToday(),
+    getUserPrefs(),
   ]);
+  const totals = await monthlyRecurringTotals(prefs.currency, today.date);
+  const monthlyNet = totals.incomeMinor - totals.expenseMinor;
 
   return (
     <>
@@ -35,10 +39,11 @@ export default async function RecurringPage({
         </div>
       </div>
 
-      <details className="add">
+      {/* Open by default when there is nothing yet, so the first item is one tap away. */}
+      <details className="add" open={rules.length === 0}>
         <summary>Add a recurring item</summary>
         <div className="body">
-          <ActionForm action={createRule} testId="create-rule" submitLabel="Save recurring item" className="stack" resetOnSuccess>
+          <ActionForm action={createRule} testId="create-rule" submitLabel="Save recurring item" className="stack recurring-form" resetOnSuccess>
             <div className="row">
               <label>Type
                 <select name="kind" defaultValue="EXPENSE">
@@ -62,12 +67,12 @@ export default async function RecurringPage({
             </label>
             <div className="row">
               <label>First date
-                <input name="startDate" type="date" defaultValue={today} required />
+                <input name="startDate" type="date" defaultValue={today.iso} required />
               </label>
               <label>Ends on (optional)
                 <input name="endDate" type="date" />
               </label>
-              <label>Category (expenses only)
+              <label className="cat-field">Category (expenses only)
                 <select name="categoryId" defaultValue="">
                   <option value="">Uncategorised</option>
                   {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -85,6 +90,26 @@ export default async function RecurringPage({
           </ActionForm>
         </div>
       </details>
+
+      {totals.expenseCount + totals.incomeCount > 0 && (
+        <div className="grid stats section" data-testid="recurring-totals">
+          <div className="card stat spend">
+            <span className="label">Expenses a month</span>
+            <span className="value">{formatMoney(totals.expenseMinor, prefs.currency)}</span>
+            <span className="hint">{totals.expenseCount} active expense item{totals.expenseCount === 1 ? "" : "s"}</span>
+          </div>
+          <div className="card stat income">
+            <span className="label">Income a month</span>
+            <span className="value">{formatMoney(totals.incomeMinor, prefs.currency)}</span>
+            <span className="hint">{totals.incomeCount} active income item{totals.incomeCount === 1 ? "" : "s"}</span>
+          </div>
+          <div className={`card stat ${monthlyNet >= 0 ? "pos" : "neg"}`}>
+            <span className="label">Left over</span>
+            <span className="value">{formatMoney(monthlyNet, prefs.currency)}</span>
+            <span className="hint">Estimated. Weekly and yearly items are averaged per month.</span>
+          </div>
+        </div>
+      )}
 
       <div className="card section">
         {rules.length === 0 ? (
@@ -110,7 +135,7 @@ export default async function RecurringPage({
                     </span>
                   </td>
                   <td data-label="Repeats">{FREQ[r.frequency]}</td>
-                  <td data-label="Next">{r.active ? r.nextDue.toISOString().slice(0, 10) : "–"}</td>
+                  <td data-label="Next">{r.active ? formatDay(r.nextDue) : "–"}</td>
                   <td className={`num ${r.kind === "INCOME" ? "income" : ""}`} data-label="Amount">
                     {r.kind === "INCOME" ? "+" : ""}{formatMoney(r.amountMinor, r.currency)}
                   </td>

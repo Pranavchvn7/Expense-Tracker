@@ -1464,3 +1464,7 @@ progress.share { width: 100%; height: 6px; }
 /* v0.8.8 Debts: clearer payment rows */
 .pay-main { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; }
 .pay-facts { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 0.82rem; min-width: 0; }
+
+/* Recurring: the Category field only applies to expenses, so it is hidden while Income is chosen.
+   CSS (not state) keeps this correct after the form resets. The server ignores a category on income anyway. */
+.recurring-form:has(select[name="kind"] option[value="INCOME"]:checked) .cat-field { display: none; }

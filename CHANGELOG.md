@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.12
+### Changed
+- Recurring: "Next" dates use the same date format as the rest of the app
+- Recurring: the Category field is hidden while Income is chosen (the server already ignored it)
+- Recurring: the add form opens by default when there are no items yet
+- Recurring: "Expenses a month", "Income a month" and "Left over" estimate the monthly total of active items (weekly and yearly items averaged per month, ended items left out)
+
 ## 0.8.11
 ### Changed
 - Reports: transaction dates and the Top expenses dates use the same date format as the rest of the app
