@@ -42,3 +42,31 @@ export async function getRule(id: string) {
     },
   });
 }
+
+/**
+ * Estimated monthly totals of the active items in one currency: weekly x 52/12, monthly x 1, yearly / 12.
+ * Items that have already ended (end date before today) are left out.
+ */
+export async function monthlyRecurringTotals(currency: string, today: Date) {
+  const { userId } = await requireSession();
+  const rows = await prisma.recurringRule.findMany({
+    where: { userId, active: true, currency, OR: [{ endDate: null }, { endDate: { gte: today } }] },
+    select: { kind: true, amountMinor: true, frequency: true },
+  });
+  const factor = { WEEKLY: 52 / 12, MONTHLY: 1, YEARLY: 1 / 12 } as const;
+  let expenseMinor = 0;
+  let incomeMinor = 0;
+  let expenseCount = 0;
+  let incomeCount = 0;
+  for (const r of rows) {
+    const monthly = r.amountMinor * factor[r.frequency];
+    if (r.kind === "INCOME") {
+      incomeMinor += monthly;
+      incomeCount += 1;
+    } else {
+      expenseMinor += monthly;
+      expenseCount += 1;
+    }
+  }
+  return { expenseMinor: Math.round(expenseMinor), incomeMinor: Math.round(incomeMinor), expenseCount, incomeCount };
+}
