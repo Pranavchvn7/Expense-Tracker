@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.11
+### Changed
+- Reports: transaction dates and the Top expenses dates use the same date format as the rest of the app
+- Reports: "Paid with" uses the same carousel as the Dashboard
+- Reports: with a category filter, the Income and Balance cards are hidden and one note explains why
+- Reports: client report shows a subtitle with the job count and currency (it covers all dates)
+
 ## 0.8.9
 ### Changed
 - Settings: the Security chip now jumps to the Security section, and a Notifications chip is added

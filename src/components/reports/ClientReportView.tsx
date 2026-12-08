@@ -11,7 +11,10 @@ export function ClientReportView({ r, todayIso }: { r: ClientReport; todayIso: s
   return (
     <div data-testid="client-report">
       <div className="view-head">
-        <h2>{r.client.name}</h2>
+        <div>
+          <h2>{r.client.name}</h2>
+          <p className="muted">All jobs, all dates · {r.rows.length} job{r.rows.length === 1 ? "" : "s"} · {cur}</p>
+        </div>
         <div className="actions">
           <Link className="btn soft small" href={`/clients/${r.client.id}`} data-testid="client-report-open">Client</Link>
           {/* Plain <a>, not <Link>: prefetching would generate the PDF and use up the rate limit. */}
@@ -62,7 +65,7 @@ export function ClientReportView({ r, todayIso }: { r: ClientReport; todayIso: s
               <tbody>
                 {r.payments.map((p) => (
                   <tr key={p.id}>
-                    <td data-label="Date">{p.receivedOn.toISOString().slice(0, 10)}</td>
+                    <td data-label="Date">{formatDay(p.receivedOn)}</td>
                     <td data-label="Job">{p.job?.title ?? ""}<span className="muted note">{p.paymentKind ? KIND_LABEL[p.paymentKind] : "Payment"}</span></td>
                     <td className="num income" data-label="Amount">+{formatMoney(p.amountMinor, p.currency)}</td>
                   </tr>
@@ -79,7 +82,7 @@ export function ClientReportView({ r, todayIso }: { r: ClientReport; todayIso: s
               <tbody>
                 {r.costRows.map((c) => (
                   <tr key={c.id}>
-                    <td data-label="Date">{c.spentOn.toISOString().slice(0, 10)}</td>
+                    <td data-label="Date">{formatDay(c.spentOn)}</td>
                     <td data-label="Cost">{c.description}<span className="muted note">{c.job?.title ?? ""}{c.costKind ? ` · ${COST_LABEL[c.costKind]}` : ""}</span></td>
                     <td className="num" data-label="Amount">{formatMoney(c.amountMinor, c.currency)}</td>
                   </tr>

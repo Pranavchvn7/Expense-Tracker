@@ -3,7 +3,8 @@ import { ReportFilters } from "@/components/ReportFilters";
 import { AreaChart } from "@/components/charts/AreaChart";
 import { DonutChart } from "@/components/charts/DonutChart";
 import { CardHead } from "@/components/cards/CardHead";
-import { CategoryDetailCard, PaymentMethodsCard, TopExpensesCard } from "@/components/cards/ListCards";
+import { CategoryDetailCard, TopExpensesCard } from "@/components/cards/ListCards";
+import { PaidWithCarousel, type PaidWithItem } from "@/components/PaidWithCarousel";
 import { CategoryTag } from "@/components/CategoryTag";
 import { Pager } from "@/components/Pager";
 import { getReport, listReportExpenses } from "@/lib/report-queries";
@@ -83,6 +84,16 @@ export default async function ReportsPage({
   const net = r.incomeMinor - r.spentMinor;
   const flHasData = Boolean(fl && (fl.jobsCompleted + fl.jobsPending + fl.jobsCancelled > 0 || fl.receivedMinor > 0 || fl.costsMinor > 0));
   const empty = r.expenseCount === 0 && r.incomeMinor === 0 && !flHasData;
+  // Paid with: every method in this period, each with its share of spending (same carousel as the Dashboard).
+  const paidWith: PaidWithItem[] = r.payments
+    .filter((p) => p.value > 0)
+    .map((p) => ({
+      method: p.method,
+      label: paymentLabel(p.method),
+      count: p.count,
+      valueText: formatMoney(p.value, r.currency),
+      share: r.spentMinor > 0 ? Math.round((p.value * 100) / r.spentMinor) : 0,
+    }));
 
   return (
     <>
@@ -133,18 +144,15 @@ export default async function ReportsPage({
           <>
             <div className="grid stats section">
               <div className="card stat spend"><span className="label">Spent</span><span className="value">{formatMoney(r.spentMinor, r.currency)}</span><span className="hint">{r.expenseCount} expense{r.expenseCount === 1 ? "" : "s"}</span></div>
-              {r.filtered ? (
-                <div className="card stat"><span className="label">Income</span><span className="value">–</span><span className="hint">Not shown with a category filter</span></div>
-              ) : (
+              {!r.filtered && (
                 <div className="card stat income"><span className="label">Income</span><span className="value">{formatMoney(r.incomeMinor, r.currency)}</span><span className="hint">Money received</span></div>
               )}
-              {r.filtered ? (
-                <div className="card stat"><span className="label">Balance</span><span className="value">–</span><span className="hint">Not shown with a category filter</span></div>
-              ) : (
+              {!r.filtered && (
                 <div className={`card stat ${net >= 0 ? "pos" : "neg"}`}><span className="label">Balance</span><span className="value">{formatMoney(net, r.currency)}</span><span className="hint">Income minus spending</span></div>
               )}
               <div className="card stat"><span className="label">Average per day</span><span className="value">{formatMoney(Math.round(r.spentMinor / days), r.currency)}</span><span className="hint">Over {days} day{days === 1 ? "" : "s"}</span></div>
             </div>
+            {r.filtered && <p className="muted section">Income and balance are not shown with a category filter.</p>}
 
             {fl && flHasData && (
               <>
@@ -193,8 +201,11 @@ export default async function ReportsPage({
             )}
 
             <div className="grid two section equal">
-              <TopExpensesCard rows={r.top.map((t) => ({ description: t.description, sub: `${t.date} · ${t.category}`, amountMinor: t.amountMinor }))} currency={r.currency} />
-              <PaymentMethodsCard rows={r.payments.map((p) => ({ label: paymentLabel(p.method), count: p.count, value: p.value }))} currency={r.currency} />
+              <TopExpensesCard rows={r.top.map((t) => ({ description: t.description, sub: `${formatDay(new Date(t.date))} · ${t.category}`, amountMinor: t.amountMinor }))} currency={r.currency} />
+              <div className="card panel">
+                <CardHead title="Paid with" />
+                {paidWith.length === 0 ? <p className="muted">No expenses in this period.</p> : <PaidWithCarousel items={paidWith} />}
+              </div>
             </div>
 
             <div className="card section" id="transactions">
@@ -209,7 +220,7 @@ export default async function ReportsPage({
                   <tbody>
                     {tx.rows.map((e) => (
                       <tr key={e.id}>
-                        <td data-label="Date">{e.spentOn.toISOString().slice(0, 10)}</td>
+                        <td data-label="Date">{formatDay(e.spentOn)}</td>
                         <td data-label="Description">
                           <span className="name-block">
                             <span className="name-cell"><span className="nm">{e.description}</span></span>
