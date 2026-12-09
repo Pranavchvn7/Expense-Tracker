@@ -36,6 +36,8 @@ export default async function BudgetsPage({
   const totalLimit = cards.reduce((a, c) => a + c.limitMinor, 0);
   const totalSpent = cards.reduce((a, c) => a + c.spentMinor, 0);
   const totalStats = budgetStats(totalLimit, totalSpent, daysInMonth, dayOfMonth);
+  // No categories at all: one empty state (with the Settings link), not two.
+  const noCategories = unbudgeted.length === 0 && cards.length === 0;
 
   return (
     <>
@@ -58,29 +60,25 @@ export default async function BudgetsPage({
         </div>
       </div>
 
-      <details className="add" open={openAdd || cards.length === 0}>
-        <summary>Set a budget</summary>
-        <div className="body">
-          {unbudgeted.length === 0 && cards.length === 0 ? (
-            <p className="muted">Add a category in <Link href="/settings#categories">Settings</Link> first, then set a budget for it.</p>
-          ) : (
-            <>
-              <ActionForm action={setBudget} testId="set-budget" submitLabel="Save budget" className="row" resetOnSuccess>
-                <label>Category
-                  <select name="categoryId" required defaultValue="">
-                    <option value="" disabled>Choose…</option>
-                    {unbudgeted.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                  </select>
-                </label>
-                <label>Monthly limit
-                  <input name="amount" inputMode="decimal" pattern="\d{1,9}(\.\d{1,2})?" placeholder="0.00" required />
-                </label>
-              </ActionForm>
-              <p className="muted">To change a limit, edit it on its card below.</p>
-            </>
-          )}
-        </div>
-      </details>
+      {!noCategories && (
+        <details className="add" open={openAdd || cards.length === 0}>
+          <summary>Set a budget</summary>
+          <div className="body">
+            <ActionForm action={setBudget} testId="set-budget" submitLabel="Save budget" className="row" resetOnSuccess>
+              <label>Category
+                <select name="categoryId" required defaultValue="">
+                  <option value="" disabled>Choose…</option>
+                  {unbudgeted.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+              </label>
+              <label>Monthly limit
+                <input name="amount" inputMode="decimal" pattern="\d{1,9}(\.\d{1,2})?" placeholder="0.00" required />
+              </label>
+            </ActionForm>
+            {cards.length > 0 && <p className="muted">To change a limit, edit it on its card below.</p>}
+          </div>
+        </details>
+      )}
 
       {cards.length > 0 && (
         <div className="card section budget-total">
@@ -106,14 +104,38 @@ export default async function BudgetsPage({
         <div className="card section">
           <div className="empty">
             <IconTarget />
-            <strong>No budgets yet</strong>
-            <span>Set a monthly limit for a category such as Food or Transport and see how you are tracking.</span>
+            {noCategories ? (
+              <>
+                <strong>No categories yet</strong>
+                <span>Add a category in <Link href="/settings#categories">Settings</Link> first, such as Food or Transport, then set a budget for it.</span>
+              </>
+            ) : (
+              <>
+                <strong>No budgets yet</strong>
+                <span>Set a monthly limit for a category such as Food or Transport and see how you are tracking.</span>
+              </>
+            )}
           </div>
         </div>
       ) : (
         <div className="grid two section budget-grid">
           {cards.map((c) => {
             const st = budgetStats(c.limitMinor, c.spentMinor, daysInMonth, dayOfMonth);
+            // Three facts at a glance; the rest sit behind "More details" so cards stay the same height.
+            const primary = [
+              { label: st.over ? "Over by" : "Left", value: formatMoney(Math.abs(st.remaining), currency), error: st.over },
+              { label: "Expenses", value: String(c.count), error: false },
+              isCurrent
+                ? { label: "On this pace", value: formatMoney(st.projected, currency), error: st.projected > c.limitMinor }
+                : { label: "Daily average", value: formatMoney(st.dailyAverage, currency), error: false },
+            ];
+            const secondary = [
+              ...(isCurrent ? [{ label: "Daily average", value: formatMoney(st.dailyAverage, currency), error: false }] : []),
+              { label: "Largest", value: c.count > 0 ? formatMoney(c.largestMinor, currency) : "–", error: false },
+              ...(isCurrent
+                ? [{ label: "Safe per day", value: `${st.safePerDay === null ? "–" : formatMoney(st.safePerDay, currency)} · ${st.daysLeft} day${st.daysLeft === 1 ? "" : "s"} left`, error: false }]
+                : []),
+            ];
             return (
               <div key={c.id} className={`card budget-card ${st.status}`}>
                 <div className="row between">
@@ -132,17 +154,18 @@ export default async function BudgetsPage({
                   aria-label={`${c.category.name} budget used`}
                 />
                 <dl className="facts">
-                  <div><dt>{st.over ? "Over by" : "Left"}</dt><dd className={st.over ? "error" : undefined}>{formatMoney(Math.abs(st.remaining), currency)}</dd></div>
-                  <div><dt>Expenses</dt><dd>{c.count}</dd></div>
-                  <div><dt>Daily average</dt><dd>{formatMoney(st.dailyAverage, currency)}</dd></div>
-                  <div><dt>Largest</dt><dd>{c.count > 0 ? formatMoney(c.largestMinor, currency) : "–"}</dd></div>
-                  {isCurrent && (
-                    <>
-                      <div><dt>On this pace</dt><dd className={st.projected > c.limitMinor ? "error" : undefined}>{formatMoney(st.projected, currency)}</dd></div>
-                      <div><dt>Safe per day</dt><dd>{st.safePerDay === null ? "–" : formatMoney(st.safePerDay, currency)}<span className="muted"> · {st.daysLeft} day{st.daysLeft === 1 ? "" : "s"} left</span></dd></div>
-                    </>
-                  )}
+                  {primary.map((f) => (
+                    <div key={f.label}><dt>{f.label}</dt><dd className={f.error ? "error" : undefined}>{f.value}</dd></div>
+                  ))}
                 </dl>
+                <details className="budget-more">
+                  <summary>More details</summary>
+                  <dl className="facts">
+                    {secondary.map((f) => (
+                      <div key={f.label}><dt>{f.label}</dt><dd className={f.error ? "error" : undefined}>{f.value}</dd></div>
+                    ))}
+                  </dl>
+                </details>
                 <div className="budget-actions">
                   <ActionForm action={setBudget} testId="set-budget" submitLabel="Update limit" className="row" >
                     <input type="hidden" name="categoryId" value={c.category.id} />
@@ -165,12 +188,12 @@ export default async function BudgetsPage({
 
       {unbudgeted.some((c) => c.spentMinor > 0) && (
         <div className="card section">
-          <h2>Spending without a budget</h2>
-          <ul className="devices">
+          <CardHead title="Spending without a budget" />
+          <ul className="src-list">
             {unbudgeted.filter((c) => c.spentMinor > 0).map((c) => (
-              <li key={c.id} className="row between">
+              <li key={c.id}>
                 <CategoryTag name={c.name} color={c.color} />
-                <span>{formatMoney(c.spentMinor, currency)}</span>
+                <span className="num">{formatMoney(c.spentMinor, currency)}</span>
               </li>
             ))}
           </ul>
