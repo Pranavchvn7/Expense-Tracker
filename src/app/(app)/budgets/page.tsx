@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ActionForm } from "@/components/ActionForm";
 import { CategoryTag } from "@/components/CategoryTag";
-import { CardHead } from "@/components/cards/CardHead";
+import { CollapsibleCard } from "@/components/cards/CollapsibleCard";
 import { setBudget, deleteBudget } from "@/actions/budgets";
 import { getBudgetCards } from "@/lib/budget-queries";
 import { budgetStats } from "@/lib/budget-math";
@@ -81,10 +81,7 @@ export default async function BudgetsPage({
       )}
 
       {cards.length > 0 && (
-        <div className="card section budget-total">
-          <CardHead title="All budgets">
-            <span className={`tag status ${totalStats.status}`}>{STATUS_TEXT[totalStats.status]}</span>
-          </CardHead>
+        <CollapsibleCard className="budget-total" title="All budgets" actions={<span className={`tag status ${totalStats.status}`}>{STATUS_TEXT[totalStats.status]}</span>}>
           <progress
             className={totalStats.over ? "over" : undefined}
             max={Math.max(totalLimit, 1)}
@@ -97,7 +94,7 @@ export default async function BudgetsPage({
               ? `over by ${formatMoney(-totalStats.remaining, currency)}`
               : `${formatMoney(totalStats.remaining, currency)} left`}
           </p>
-        </div>
+        </CollapsibleCard>
       )}
 
       {cards.length === 0 ? (
@@ -137,11 +134,7 @@ export default async function BudgetsPage({
                 : []),
             ];
             return (
-              <div key={c.id} className={`card budget-card ${st.status}`}>
-                <div className="row between">
-                  <CategoryTag name={c.category.name} color={c.category.color} />
-                  <span className={`tag status ${st.status}`}>{STATUS_TEXT[st.status]}</span>
-                </div>
+              <CollapsibleCard key={c.id} className={`budget-card ${st.status}`} title={<CategoryTag name={c.category.name} color={c.category.color} />} actions={<span className={`tag status ${st.status}`}>{STATUS_TEXT[st.status]}</span>}>
                 <div className="budget-figure">
                   <strong>{formatMoney(c.spentMinor, currency)}</strong>
                   <span className="muted">of {formatMoney(c.limitMinor, currency)} · {st.pct}%</span>
@@ -180,15 +173,14 @@ export default async function BudgetsPage({
                     </ActionForm>
                   </div>
                 </div>
-              </div>
+              </CollapsibleCard>
             );
           })}
         </div>
       )}
 
       {unbudgeted.some((c) => c.spentMinor > 0) && (
-        <div className="card section">
-          <CardHead title="Spending without a budget" />
+        <CollapsibleCard title="Spending without a budget">
           <ul className="src-list">
             {unbudgeted.filter((c) => c.spentMinor > 0).map((c) => (
               <li key={c.id}>
@@ -197,7 +189,7 @@ export default async function BudgetsPage({
               </li>
             ))}
           </ul>
-        </div>
+        </CollapsibleCard>
       )}
     </>
   );

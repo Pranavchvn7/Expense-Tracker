@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CollapsibleCard } from "@/components/cards/CollapsibleCard";
 import { FreelanceOff } from "@/components/FreelanceOff";
 import { IconInbox } from "@/components/icons";
 import { formatDay } from "@/lib/job-math";
@@ -25,7 +26,7 @@ export default async function PaymentsDuePage() {
         </div>
       </div>
 
-      <div className="card section" data-testid="due-list">
+      <CollapsibleCard title="Owed to you" testId="due-list">
         {rows.length === 0 ? (
           <div className="empty">
             <IconInbox />
@@ -63,7 +64,7 @@ export default async function PaymentsDuePage() {
             </table>
           </>
         )}
-      </div>
+      </CollapsibleCard>
     </>
   );
 }

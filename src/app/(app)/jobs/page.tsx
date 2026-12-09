@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CollapsibleCard } from "@/components/cards/CollapsibleCard";
 import { RowMenu } from "@/components/RowMenu";
 import { ActionForm } from "@/components/ActionForm";
 import { FreelanceOff } from "@/components/FreelanceOff";
@@ -87,8 +88,7 @@ export default async function JobsPage({
         </div>
       </div>
 
-      <div className="card section" data-testid="busiest-months">
-        <div className="card-head"><h2>Busiest months</h2><span className="muted">Last 12 months</span></div>
+      <CollapsibleCard title="Busiest months" testId="busiest-months" actions={<span className="muted">Last 12 months</span>}>
         {busy.length === 0 ? (
           <p className="muted">No jobs in the last 12 months yet.</p>
         ) : (
@@ -98,7 +98,7 @@ export default async function JobsPage({
             ))}
           </ul>
         )}
-      </div>
+      </CollapsibleCard>
 
       <div className="grid stats section" data-testid="job-summary">
         <Link className="card stat" href={tileHref("completed")} data-testid="job-count-completed">
@@ -121,11 +121,7 @@ export default async function JobsPage({
       </div>
 
       {due.length > 0 && (
-        <div className="card section" data-testid="due-card">
-          <div className="card-head">
-            <h2>Payments due</h2>
-            <Link className="btn soft small" href="/jobs/due" data-testid="due-see-all">See all</Link>
-          </div>
+        <CollapsibleCard title="Payments due" testId="due-card" actions={<Link className="btn soft small" href="/jobs/due" data-testid="due-see-all">See all</Link>}>
           <ul className="agenda">
             {due.map((d) => (
               <li key={d.id} data-testid="due-card-row">
@@ -137,7 +133,7 @@ export default async function JobsPage({
               </li>
             ))}
           </ul>
-        </div>
+        </CollapsibleCard>
       )}
 
       <details className="add" open={openAdd || (clients.length > 0 && counts.completed + counts.pending + counts.cancelled === 0 && !hasFilter)}>
@@ -189,7 +185,7 @@ export default async function JobsPage({
         {hasFilter && <Link className="btn ghost" href={buildHref("/jobs", { month })}>Reset</Link>}
       </SoftForm>
 
-      <div className="card section region" id="records" data-testid="job-records">
+      <CollapsibleCard id="records" className="region" testId="job-records" title={monthLabel(month)}>
         {rows.length === 0 ? (
           <div className="empty">
             <IconInbox />
@@ -262,7 +258,7 @@ export default async function JobsPage({
           hasNext={hasNext}
           rowCount={rows.length}
         />
-      </div>
+      </CollapsibleCard>
     </>
   );
 }

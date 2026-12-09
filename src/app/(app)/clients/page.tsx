@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CollapsibleCard } from "@/components/cards/CollapsibleCard";
 import { ActionForm } from "@/components/ActionForm";
 import { ClientFields } from "@/components/ClientFields";
 import { FreelanceOff } from "@/components/FreelanceOff";
@@ -66,14 +67,13 @@ export default async function ClientsPage({
       </div>
 
       {sources.length > 0 && (
-        <div className="card section" data-testid="client-sources">
-          <div className="card-head"><h2>Where clients come from</h2></div>
+        <CollapsibleCard title="Where clients come from" testId="client-sources">
           <ul className="src-list">
             {sources.map((s) => (
               <li key={s.label}><span>{s.label}</span><span className="num">{s.count}</span></li>
             ))}
           </ul>
-        </div>
+        </CollapsibleCard>
       )}
 
       <details className="add" open={openAdd || (counts.active + counts.archived === 0)}>
@@ -120,7 +120,7 @@ export default async function ClientsPage({
         {hasFilter && <Link className="btn ghost" href="/clients">Reset</Link>}
       </SoftForm>
 
-      <div className="card section region" id="records" data-testid="client-records">
+      <CollapsibleCard id="records" className="region" testId="client-records" title="Clients">
         {rows.length === 0 ? (
           <div className="empty">
             <IconInbox />
@@ -171,7 +171,7 @@ export default async function ClientsPage({
           hasNext={hasNext}
           rowCount={rows.length}
         />
-      </div>
+      </CollapsibleCard>
     </>
   );
 }

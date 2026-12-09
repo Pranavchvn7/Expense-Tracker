@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CollapsibleCard } from "@/components/cards/CollapsibleCard";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/ActionForm";
 import { ClientFields } from "@/components/ClientFields";
@@ -18,16 +19,18 @@ export default async function EditClientPage({ params }: { params: Promise<{ id:
   return (
     <>
       <div className="page-head"><h1>Edit client</h1></div>
+      <CollapsibleCard title="Client details">
       <ActionForm
         action={updateClient}
         testId="update-client"
         submitLabel="Save changes"
-        className="card stack"
+        className="stack"
         successHref={`/clients/${client.id}`}
       >
         <input type="hidden" name="id" value={client.id} />
         <ClientFields d={client} />
       </ActionForm>
+      </CollapsibleCard>
       <p><Link href={`/clients/${client.id}`}>Cancel</Link></p>
     </>
   );

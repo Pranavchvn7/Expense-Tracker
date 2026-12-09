@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.16
+### Changed
+- Collapsible cards on the Planning pages (Goals, Budgets, Calendar, Jobs, Clients); each card heading toggles its body
+
 ## 0.8.15
 ### Changed
 - Shared control height (40px; 44px on phones) for buttons and the month nav

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CollapsibleCard } from "@/components/cards/CollapsibleCard";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/ActionForm";
 import { deleteClient, setClientArchived } from "@/actions/clients";
@@ -39,8 +40,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
         </div>
       </div>
 
-      <div className="card section" data-testid="client-details">
-        <h2>Details</h2>
+      <CollapsibleCard title="Details" testId="client-details">
         <dl className="kv">
           <div><dt>Phone</dt><dd>{client.phone ? <a href={`tel:${client.phone}`}>{client.phone}</a> : <span className="muted">—</span>}</dd></div>
           <div><dt>Email</dt><dd>{client.email ? <a href={`mailto:${client.email}`}>{client.email}</a> : <span className="muted">—</span>}</dd></div>
@@ -49,13 +49,9 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
           <div><dt>Found via</dt><dd>{client.source ?? <span className="muted">—</span>}</dd></div>
           <div><dt>Private notes</dt><dd className="pre">{client.notes ?? <span className="muted">—</span>}</dd></div>
         </dl>
-      </div>
+      </CollapsibleCard>
 
-      <div className="card section" data-testid="client-jobs">
-        <div className="card-head">
-          <h2>Jobs</h2>
-          <Link className="btn soft small" href="/jobs?add=1" data-testid="client-add-job">Add a job</Link>
-        </div>
+      <CollapsibleCard title="Jobs" testId="client-jobs" actions={<Link className="btn soft small" href="/jobs?add=1" data-testid="client-add-job">Add a job</Link>}>
         {jobs.length === 0 ? (
           <p className="muted">No jobs for this client yet. Payments and the full history will build up here as you add jobs.</p>
         ) : (
@@ -93,11 +89,10 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
             </table>
           </>
         )}
-      </div>
+      </CollapsibleCard>
 
       {jobs.length > 0 && (
-        <div className="card section" data-testid="client-history">
-          <div className="card-head"><h2>History</h2></div>
+        <CollapsibleCard title="History" testId="client-history">
           {groupByYear(jobs.map((j) => ({ id: j.id, title: j.title, status: j.status, date: j.eventDate.toISOString().slice(0, 10), paid: paid[j.id] ?? 0, currency: j.currency }))).map((g) => (
             <div key={g.year}>
               <p className="year">{g.year}</p>
@@ -115,11 +110,10 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
               </ol>
             </div>
           ))}
-        </div>
+        </CollapsibleCard>
       )}
 
-      <div className="card section">
-        <h2>Manage</h2>
+      <CollapsibleCard title="Manage">
         <div className="actions">
           <ActionForm
             action={setClientArchived}
@@ -141,7 +135,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
           </ActionForm>
         </div>
         <p className="muted">Archiving hides a client from the main list and keeps everything. Deleting removes the client for good.</p>
-      </div>
+      </CollapsibleCard>
       <p><Link href="/clients">← All clients</Link></p>
     </>
   );

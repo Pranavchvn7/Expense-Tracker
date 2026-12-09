@@ -7,6 +7,7 @@ import { emergencyFund, STATIC_TEMPLATES } from "@/lib/goal-templates";
 import { CarRuleCard, HomeDepositCard } from "@/components/GoalCalculators";
 import { monthlyNeeded, percent } from "@/lib/goal-math";
 import { formatMoney } from "@/lib/money";
+import { CollapsibleCard } from "@/components/cards/CollapsibleCard";
 import { formatDay } from "@/lib/job-math";
 import { getUserPrefs, getUserToday } from "@/lib/preferences";
 import { parsePaging } from "@/lib/paging";
@@ -123,11 +124,7 @@ export default async function GoalsPage({
               const status = reached ? "ok" : overdue ? "over" : "";
               const statusText = reached ? "Reached" : overdue ? "Target date passed" : "In progress";
               return (
-                <div key={g.id} id={`goal-${g.id}`} className={`card goal-card ${status}`}>
-                  <div className="row between">
-                    <span className="goal-title">{g.name}</span>
-                    <span className={`tag status ${status}`}>{statusText}</span>
-                  </div>
+                <CollapsibleCard key={g.id} id={`goal-${g.id}`} className={`goal-card ${status}`} title={g.name} actions={<span className={`tag status ${status}`}>{statusText}</span>}>
                   <div className="budget-figure">
                     <strong>{formatMoney(g.savedMinor, g.currency)}</strong>
                     <span className="muted">of {formatMoney(g.targetMinor, g.currency)} · {pct}%</span>
@@ -192,7 +189,7 @@ export default async function GoalsPage({
                       <input type="hidden" name="id" value={g.id} />
                     </ActionForm>
                   </div>
-                </div>
+                </CollapsibleCard>
               );
             })}
           </div>
