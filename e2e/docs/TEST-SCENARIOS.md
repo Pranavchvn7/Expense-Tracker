@@ -76,7 +76,7 @@ Your to-do list. Write the tests one by one; tick them off as you go.
 
 | ID | Type | Test case | Expected |
 |---|---|---|---|
-| DASH-01 | S | Open the dashboard | "Overview" heading; Income, Spent, Balance, Savings rate cards visible |
+| DASH-01 | S | Open the dashboard | Greeting heading ("Good morning, <first name>" etc. by time of day); Income, Spent, Balance, Savings rate cards visible |
 | DASH-02 | R | Add an expense, return to dashboard | "Spent" total and expense count increase by that amount |
 | DASH-03 | R | Add income, return | "Income" and "Balance" update; savings rate shows a value |
 | DASH-04 | R | Previous-month arrow | URL gets `month=YYYY-MM`; heading shows that month |
@@ -195,6 +195,8 @@ Your to-do list. Write the tests one by one; tick them off as you go.
 | BUD-08 | R | One budget per category | Setting again updates instead of duplicating |
 | BUD-09 | R | Month navigation | Spent figures follow the month |
 | BUD-10 | R | Dashboard Budgets card matches the Budgets page | Same numbers |
+| BUD-11 | R | No categories yet | One empty state with a Settings link; "Set a budget" form hidden |
+| BUD-12 | R | Budget card | Three facts visible; "More details" shows the rest |
 
 ## REC: recurring (project: `app`)
 
@@ -210,6 +212,9 @@ Your to-do list. Write the tests one by one; tick them off as you go.
 | REC-08 | R | First date more than 1 year back/ahead | Rejected with message |
 | REC-09 | R | Frequencies (weekly, monthly, yearly) | Next-due dates correct, including month-end (31st) clamping |
 | REC-10 | R | Validation: empty name, bad amount | Rejected |
+| REC-11 | R | Type set to Income on the add form | Category field hidden; back to Expense shows it again |
+| REC-12 | R | Recurring totals cards | Expenses, income and left-over per month; weekly x 52/12, yearly / 12; ended items left out |
+| REC-13 | R | Open Recurring with no items | Add form is open by default |
 
 ## GOAL: savings goals (project: `app`)
 
@@ -218,15 +223,15 @@ Your to-do list. Write the tests one by one; tick them off as you go.
 | GOAL-01 | S | Create a goal (name, target, optional date) | Card appears; page scrolls to the new card |
 | GOAL-02 | R | Validation: empty name, target 0/negative, past target date | Rejected |
 | GOAL-03 | R | Add a contribution | Saved amount and percent update |
-| GOAL-04 | R | Delete a contribution | Totals revert |
+| GOAL-04 | R | Delete a contribution (Remove button, confirm) | Totals revert |
 | GOAL-05 | R | Contribution beyond target | Handled gracefully (100% or "reached") |
 | GOAL-06 | R | Edit a goal | Updated everywhere (dashboard carousel too) |
 | GOAL-07 | R | Delete a goal | Card removed |
-| GOAL-08 | R | Collapsible cards | Expand/collapse; long contribution lists scroll inside the card |
+| GOAL-08 | R | Card layout matches Budgets (status edge, figure, progress, facts) | Long contribution lists scroll inside the card |
 | GOAL-09 | R | Suggestions (emergency fund, etc.) create a goal with the suggested amount | Goal created with correct values |
 | GOAL-10 | R | Calculators (e.g. buying a car): press Calculate | **Whole page does not reload**; suggestion panel stays expanded; result shown |
 | GOAL-11 | R | Home deposit calculator, same as GOAL-10 | Same |
-| GOAL-12 | R | Goals pagination | 10 per page (create many via loop) |
+| GOAL-12 | R | Goals pagination | 4 per page by default; choices 4, 8, 12 (create many via loop) |
 | GOAL-13 | R | Dashboard carousel | Shows goals, arrows/swipe move between them |
 
 ## PAY: job payments (project: `app`, work type Freelance)
@@ -313,12 +318,12 @@ Your to-do list. Write the tests one by one; tick them off as you go.
 
 | ID | Type | Test case | Expected |
 |---|---|---|---|
-| FREP-01 | S | Freelance account: open Overview | Freelance summary and upcoming jobs appear before the usual cards; income card says "Money in" |
-| FREP-02 | S | Both account: open Overview | Income / Spent / Balance cards first; freelance summary below them; income card says "Income" |
-| FREP-03 | R | Salaried account: open Overview | No freelance summary, no upcoming jobs |
+| FREP-01 | S | Freelance account: open Dashboard | Freelance summary and upcoming jobs appear before the usual cards; income card says "Money in" |
+| FREP-02 | S | Both account: open Dashboard | Income / Spent / Balance cards first; freelance summary below them; income card says "Income" |
+| FREP-03 | R | Salaried account: open Dashboard | No freelance summary, no upcoming jobs |
 | FREP-04 | R | Freelance account with no data | Checklist: client, job, payment; each tick appears when done |
 | FREP-05 | S | Job agreed 10000, 4000 received, 500 cost this month | Received 4,000; Costs 500; Profit 3,500; Still owed counts the balance once the job is Completed |
-| FREP-06 | R | Move the Overview to last month | Freelance figures follow the month |
+| FREP-06 | R | Move the Dashboard to last month | Freelance figures follow the month |
 | FREP-07 | R | Top clients | Largest receiver first; clicking opens the client report |
 | FREP-08 | R | Reports → month with freelance data | Freelance section shown with the same period; PDF has a "Freelance work" block |
 | FREP-09 | R | Reports with a category filter | Freelance section stays, with the note that it ignores the filter |
@@ -356,7 +361,7 @@ Your to-do list. Write the tests one by one; tick them off as you go.
 | REP-05 | R | Future dates | Blocked |
 | REP-06 | R | Filter by one / several categories; include "No category" | Totals and grid match; income hidden when categories filtered (as the note says) |
 | REP-07 | R | Report totals equal the Expenses page for the same month | Numbers match |
-| REP-08 | R | "Largest expenses" and "Paid with" cards | At most 5 rows; correct order |
+| REP-08 | R | "Largest expenses" and "Paid with" cards | At most 5 rows; correct order; Paid with arrows and dots move between methods |
 | REP-09 | R | Transactions grid paging and sorting | 10 per page; same pager behaviour as Expenses |
 | REP-10 | R | Filter change updates only the report body | Soft update, no whole-page reload |
 | REP-11 | R | Download PDF | Response 200, `application/pdf`, file starts with `%PDF`, non-trivial size |
@@ -379,6 +384,8 @@ Your to-do list. Write the tests one by one; tick them off as you go.
 | IMP-08 | R | Wrong file type / empty file / oversized file | Clear error, nothing imported |
 | IMP-09 | R | Import income | Entries appear in Income |
 | IMP-10 | R | Export or import without a session (`request` without cookies) | Redirect/401, no data |
+| IMP-11 | S | Import page: "Download sample CSV" | Downloads sample-import.csv; importing it previews 5 rows |
+| IMP-12 | S | Import link in the navigation | Shown in the side menu (desktop) and in More (phone) |
 
 ## SET: settings (project: `app`)
 
@@ -400,6 +407,9 @@ Your to-do list. Write the tests one by one; tick them off as you go.
 | SET-14 | R | "Clear offline data on this device" | Confirmation, then success note |
 | SET-15 | R | Delete account (*disposable account only, never the main tester*) | Needs confirmation; account and data gone; login fails afterwards |
 | SET-16 | R | Hash links (`/settings#profile`, `#notifications`) | Page opens at the right module |
+| SET-17 | S | Open Settings | Only Profile is open; other sections open when expanded |
+| SET-18 | S | Settings chips | Security jumps to Security; Notifications chip is present |
+| SET-19 | S | Share a monthly summary: default month | Current month in your timezone |
 
 ## SHARE: public share page (project: `anon`)
 
@@ -494,7 +504,7 @@ Your to-do list. Write the tests one by one; tick them off as you go.
 
 ## UI-13..14 Grid row buttons and accents (v0.8.2)
 - UI-13 In every grid record the action buttons share one height and one centre line, desktop and phone
-- UI-14 Overview: Balance card is the green hero card; income, spending, balance and savings tiles show their colour accent in light and dark
+- UI-14 Dashboard: Balance card is the green hero card; income, spending, balance and savings tiles show their colour accent in light and dark
 
 ## CSV-01..04, HIS-01..04 (v0.8.3)
 - CSV-01 Clients Export CSV downloads a file with only your clients; names with commas are quoted
@@ -511,5 +521,5 @@ Your to-do list. Write the tests one by one; tick them off as you go.
 - UI-16 Collapse button makes the sidebar icons-only; the choice survives a reload
 - UI-17 Each Expenses, Income, Jobs and Recurring row has one ellipsis menu holding all its actions
 - UI-18 Jobs has Date and Time columns
-- UI-19 Overview Top clients and Upcoming jobs have no links; their buttons open the report or job
+- UI-19 Dashboard Top clients and Upcoming jobs have no links; their buttons open the report or job
 - UI-20 Goals, debts and budgets cards line up at 1280 and 390 wide
