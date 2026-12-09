@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.17
+### Changed
+- Collapsible cards on the money lists: Expenses ("Paid with" and the expense list), Income (the income list) and Recurring (the recurring list); the Add forms and the per-debt cards on Debts were already collapsible
+
 ## 0.8.16
 ### Changed
 - Collapsible cards on the Planning pages (Goals, Budgets, Calendar, Jobs, Clients); each card heading toggles its body

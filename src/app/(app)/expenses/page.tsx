@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CollapsibleCard } from "@/components/cards/CollapsibleCard";
 import { RowMenu } from "@/components/RowMenu";
 import { materializeRecurring } from "@/lib/recurring";
 import { ActionForm } from "@/components/ActionForm";
@@ -140,8 +141,7 @@ export default async function ExpensesPage({
       </details>
 
       {byMethod.size > 0 && (
-        <div className="card section">
-          <h2>Paid with</h2>
+        <CollapsibleCard title="Paid with">
           <p className="muted">Tick expenses as matched when you have found them on your bank or card statement; what is left is not matched yet.</p>
           <div className="method-grid">
             {[...byMethod.entries()].map(([key, v]) => (
@@ -156,7 +156,7 @@ export default async function ExpensesPage({
               </Link>
             ))}
           </div>
-        </div>
+        </CollapsibleCard>
       )}
 
       {/* Filters only (no credentials). SoftForm updates just the records grid, not the whole page. */}
@@ -204,7 +204,7 @@ export default async function ExpensesPage({
         )}
       </SoftForm>
 
-      <div className="card section region" id="records" data-testid="expense-records">
+      <CollapsibleCard id="records" className="region" testId="expense-records" title={jobId || clientFilter ? "All months" : monthLabel(month)}>
         {rows.length === 0 ? (
           <div className="empty">
             <IconInbox />
@@ -274,7 +274,7 @@ export default async function ExpensesPage({
           hasNext={hasNext}
           rowCount={rows.length}
         />
-      </div>
+      </CollapsibleCard>
     </>
   );
 }
