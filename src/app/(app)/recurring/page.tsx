@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CollapsibleCard } from "@/components/cards/CollapsibleCard";
 import { RowMenu } from "@/components/RowMenu";
 import { ActionForm } from "@/components/ActionForm";
 import { createRule, deleteRule, toggleRule } from "@/actions/recurring";
@@ -111,7 +112,7 @@ export default async function RecurringPage({
         </div>
       )}
 
-      <div className="card section">
+      <CollapsibleCard title="Recurring items" testId="recurring-list">
         {rules.length === 0 ? (
           <div className="empty">
             <IconRepeat />
@@ -163,7 +164,7 @@ export default async function RecurringPage({
           </table>
         )}
         <Pager basePath="/recurring" params={{}} page={page} perPage={perPage} hasNext={hasNext} rowCount={rules.length} />
-      </div>
+      </CollapsibleCard>
     </>
   );
 }

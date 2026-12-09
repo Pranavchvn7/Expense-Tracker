@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CollapsibleCard } from "@/components/cards/CollapsibleCard";
 import { RowMenu } from "@/components/RowMenu";
 import { materializeRecurring } from "@/lib/recurring";
 import { ActionForm } from "@/components/ActionForm";
@@ -92,7 +93,7 @@ export default async function IncomePage({
         </div>
       </details>
 
-      <div className="card section">
+      <CollapsibleCard title={filtered ? "All months" : monthLabel(month)} testId="income-records">
         {rows.length === 0 ? (
           <div className="empty">
             <IconWallet />
@@ -146,7 +147,7 @@ export default async function IncomePage({
           hasNext={hasNext}
           rowCount={rows.length}
         />
-      </div>
+      </CollapsibleCard>
     </>
   );
 }
