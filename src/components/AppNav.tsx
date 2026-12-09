@@ -67,8 +67,10 @@ export function AppNav({
   const initial = (name.trim()[0] ?? "?").toUpperCase();
   // Keep the current page visible in the horizontally scrolling phone bar.
   useEffect(() => {
-    const current = barRef.current?.querySelector<HTMLElement>("[aria-current=\"page\"]");
-    current?.scrollIntoView({ inline: "center", block: "nearest" });
+    const bar = barRef.current;
+    const current = bar?.querySelector<HTMLElement>("[aria-current=\"page\"]");
+    // Scroll only the bar. scrollIntoView would also scroll the page sideways and move the fixed bar.
+    if (bar && current) bar.scrollLeft = current.offsetLeft - (bar.clientWidth - current.offsetWidth) / 2;
   }, [pathname]);
 
   // Close the sheet after navigating, and on Escape.
