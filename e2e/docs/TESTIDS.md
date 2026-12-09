@@ -54,6 +54,8 @@ Several forms with the same id can exist on one page (one per row). Narrow with 
 | `spent-hint`, `mom-line` | "Spent" card hint and month-over-month line |
 | `starter-card` | Getting-started checklist |
 | `notification-settings`, `push-enable`, `push-disable`, `push-test`, `clear-offline` | Settings → Notifications & offline |
+| `greeting` | Dashboard heading (greeting with first name) |
+| `recurring-totals` | Recurring page: estimated monthly totals cards |
 
 ## Clients (v0.6.0)
 
@@ -100,3 +102,9 @@ Charts, goal calculators and suggestion cards, report summary cards and "Downloa
 
 ## v0.8.4
 - `row-menu` (ellipsis menu on each record row), `nav-toggle`, `upcoming-open`, `top-client-row`, `upcoming-job`
+
+## v0.8.11 to v0.8.14
+- `recurring-totals` (Recurring estimated monthly totals), `greeting` (Dashboard heading).
+- Goals: plain cards; contribution removal uses the button text "Remove" (test by role/name, `delete-contribution` still applies).
+- Budgets: "More details" (a `<details>` with the summary text; no test id yet).
+- Import: "Download sample CSV" link (text/role), `import-*` ids unchanged.
