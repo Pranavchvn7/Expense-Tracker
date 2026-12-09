@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { CollapsibleCard } from "@/components/cards/CollapsibleCard";
 import { useState } from "react";
 import { commitImport, previewImport, type ImportPreview } from "@/actions/import";
 
@@ -82,7 +83,7 @@ export function ImportForm({ currency }: { currency: string }) {
 
   return (
     <div className="stack">
-      <div className="card stack">
+      <CollapsibleCard title="Upload a file">
         <div className="row">
           <label>What are you importing?
             <select data-testid="import-kind" value={kind} onChange={(e) => { setKind(e.target.value as Kind); reset(); }}>
@@ -113,11 +114,10 @@ export function ImportForm({ currency }: { currency: string }) {
             Imported {done} {done === 1 ? "entry" : "entries"}.
           </p>
         )}
-      </div>
+      </CollapsibleCard>
 
       {preview && (
-        <div className="card stack">
-          <h2>Preview (nothing saved yet)</h2>
+        <CollapsibleCard title="Preview (nothing saved yet)">
           <p>
             <strong>{preview.importable}</strong> of {preview.totalRows} rows will be imported
             {preview.duplicates > 0 && <>, <strong>{preview.duplicates}</strong> already exist and will be skipped</>}
@@ -164,7 +164,7 @@ export function ImportForm({ currency }: { currency: string }) {
               {busy ? "Importing…" : `Import ${preview.importable} ${preview.importable === 1 ? "entry" : "entries"}`}
             </button>
           </div>
-        </div>
+        </CollapsibleCard>
       )}
     </div>
   );

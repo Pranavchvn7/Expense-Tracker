@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.19
+### Changed
+- Collapsible cards on Import: the file format guide (with the sample CSV link), the upload form and the preview
+- Settings already groups every section in a collapsible module; no change there
+
+## 0.8.18
+### Changed
+- Phone bottom bar: every page is in one horizontally scrolling strip; the current page is highlighted and scrolled into view; scrollbars are hidden
+- The More sheet now holds only the theme switch and sign out (pages moved to the bar)
+
 ## 0.8.17
 ### Changed
 - Collapsible cards on the money lists: Expenses ("Paid with" and the expense list), Income (the income list) and Recurring (the recurring list); the Add forms and the per-debt cards on Debts were already collapsible

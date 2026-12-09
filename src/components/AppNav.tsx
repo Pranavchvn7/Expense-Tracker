@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SignOutButton } from "@/components/SignOutButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import {
@@ -56,9 +56,7 @@ export function AppNav({
   workMode?: "SALARIED" | "FREELANCE" | "BOTH";
 }) {
   const items = workMode === "SALARIED" ? baseItems : [...baseItems.slice(0, 3), ...freelanceItems, ...baseItems.slice(3)];
-  // Phone bottom bar: the three daily pages, everything else lives under "More".
-  const primary = items.slice(0, 3);
-  const secondary = items.slice(3);
+  const barRef = useRef<HTMLElement>(null);
   // Desktop sidebar groups: daily pages first, setup and planning pages under their own label.
   const mainCount = workMode === "SALARIED" ? 3 : 6;
   const main = items.slice(0, mainCount);
@@ -67,7 +65,11 @@ export function AppNav({
   const [more, setMore] = useState(false);
   const active = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const initial = (name.trim()[0] ?? "?").toUpperCase();
-  const moreActive = secondary.some((i) => active(i.href));
+  // Keep the current page visible in the horizontally scrolling phone bar.
+  useEffect(() => {
+    const current = barRef.current?.querySelector<HTMLElement>("[aria-current=\"page\"]");
+    current?.scrollIntoView({ inline: "center", block: "nearest" });
+  }, [pathname]);
 
   // Close the sheet after navigating, and on Escape.
   useEffect(() => setMore(false), [pathname]);
@@ -153,12 +155,6 @@ export function AppNav({
             <span className="avatar" aria-hidden="true">{initial}</span>
             <span className="who-name">{name}</span>
           </div>
-          {secondary.map((i) => (
-            <Link key={i.href} href={i.href} className="nav-link" data-testid={`sheet-nav-${i.href.slice(1)}`} aria-current={active(i.href) ? "page" : undefined}>
-              {i.icon}
-              <span className="nav-text">{i.label}</span>
-            </Link>
-          ))}
           <div className="sheet-foot">
             <ThemeToggle initial={theme} />
             <SignOutButton />
@@ -166,8 +162,8 @@ export function AppNav({
         </div>
       )}
 
-      <nav className="bottom-bar" aria-label="Main">
-        {primary.map((i) => (
+      <nav className="bottom-bar" aria-label="Main" ref={barRef}>
+        {items.map((i) => (
           <Link key={i.href} href={i.href} className="tab" data-testid={`tab-${i.href.slice(1)}`} aria-current={active(i.href) ? "page" : undefined}>
             {i.icon}
             <span className="nav-text">{i.label}</span>
@@ -178,7 +174,6 @@ export function AppNav({
           className="tab"
           data-testid="tab-more"
           aria-expanded={more}
-          aria-current={moreActive ? "page" : undefined}
           onClick={() => setMore((v) => !v)}
         >
           <IconMore />

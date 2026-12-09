@@ -1,4 +1,5 @@
 import { ImportForm } from "@/components/ImportForm";
+import { CollapsibleCard } from "@/components/cards/CollapsibleCard";
 import { getUserCurrency } from "@/lib/preferences";
 
 export default async function ImportPage() {
@@ -14,11 +15,7 @@ export default async function ImportPage() {
 
       <ImportForm currency={currency} />
 
-      <div className="card section stack">
-        <div className="row between">
-          <h2>File format</h2>
-          <a className="btn soft small" href="/sample-import.csv" download>Download sample CSV</a>
-        </div>
+      <CollapsibleCard title="File format" actions={<a className="btn soft small" href="/sample-import.csv" download>Download sample CSV</a>}>
         <ol className="steps">
           <li>
             <strong>Add column names in the first row.</strong> You need <strong>Date</strong>, <strong>Description</strong>
@@ -38,7 +35,7 @@ export default async function ImportPage() {
           </li>
         </ol>
         <p className="muted">Files exported from this app (Expenses &gt; CSV) import as they are.</p>
-      </div>
+      </CollapsibleCard>
     </>
   );
 }

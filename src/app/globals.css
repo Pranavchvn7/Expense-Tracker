@@ -173,10 +173,12 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: 
   backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
 }
 .bottom-bar {
-  position: fixed; inset: auto 0 0 0; z-index: 30; display: grid; grid-template-columns: repeat(6, 1fr);
+  position: fixed; inset: auto 0 0 0; z-index: 30; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; -ms-overflow-style: none;
   background: var(--surface); border-top: 1px solid var(--line); padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
 }
 .tab { display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border-radius: 10px; color: var(--muted); text-decoration: none; font-size: 0.66rem; font-weight: 600; }
+.bottom-bar::-webkit-scrollbar { display: none; }
+.bottom-bar > .tab { flex: 0 0 auto; min-width: 76px; scroll-snap-align: center; }
 .tab[aria-current="page"] { color: var(--brand-strong); background: var(--brand-soft); }
 .content { max-width: 1040px; margin: 0 auto; padding: 20px 16px 96px; }
 @media (min-width: 900px) {
@@ -504,7 +506,6 @@ progress.over::-webkit-progress-value { background: var(--danger); }
 progress.over::-moz-progress-bar { background: var(--danger); }
 
 /* Mobile shell: 4-tab bottom bar, More sheet, floating add button, safe areas */
-.bottom-bar { grid-template-columns: repeat(4, 1fr); }
 .tab { background: none; border: 0; font: inherit; font-size: 0.66rem; font-weight: 600; cursor: pointer; min-height: 52px; align-content: center; }
 .topbar { padding-top: calc(10px + env(safe-area-inset-top)); }
 .fab {
