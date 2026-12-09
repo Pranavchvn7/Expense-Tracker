@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.13
+### Changed
+- Goals: each goal card uses the Budgets card layout (status edge, figure, progress, facts: left, target date, about a month, contributions)
+- Goals: the contribution button says "Remove" to match its confirmation (was "Undo")
+- Goals: target and contribution dates use the same date format as the rest of the app
+
 ## 0.8.12
 ### Changed
 - Recurring: "Next" dates use the same date format as the rest of the app
