@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.20
+### Fixed
+- Phone: the page no longer scrolls sideways when the bottom bar is scrolled to the current page; the bottom bar stays fixed at the bottom at full width
+
 ## 0.8.19
 ### Changed
 - Collapsible cards on Import: the file format guide (with the sample CSV link), the upload form and the preview
