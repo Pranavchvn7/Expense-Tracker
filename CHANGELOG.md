@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.15
+### Changed
+- Shared control height (40px; 44px on phones) for buttons and the month nav
+- Month nav is fixed at the top right on desktop, the same height as the page buttons; pages that show it leave space so nothing sits under it
+- Shared type-size tokens added (--fs-xs to --fs-xl), ready for the page-by-page pass
+
 ## 0.8.14
 ### Changed
 - Budgets: "Spending without a budget" uses the same card heading as the rest of the app
