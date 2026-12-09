@@ -1473,3 +1473,7 @@ progress.share { width: 100%; height: 6px; }
 .goal-card { display: grid; gap: 10px; align-content: start; border-left: 4px solid var(--line); }
 .goal-card.ok { border-left-color: var(--income); }
 .goal-card.over { border-left-color: var(--danger); }
+
+/* Budgets: the extra facts sit behind "More details" so every card keeps the same height. */
+.budget-more summary { cursor: pointer; color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+.budget-more[open] summary { margin-bottom: 8px; }

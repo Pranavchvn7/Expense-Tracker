@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.14
+### Changed
+- Budgets: "Spending without a budget" uses the same card heading as the rest of the app
+- Budgets: with no categories, one empty state (with a link to Settings) is shown; the "Set a budget" form is hidden
+- Budgets: each card shows three facts; the rest are under "More details" so cards keep the same height
+
 ## 0.8.13
 ### Changed
 - Goals: each goal card uses the Budgets card layout (status edge, figure, progress, facts: left, target date, about a month, contributions)
