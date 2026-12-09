@@ -1468,3 +1468,8 @@ progress.share { width: 100%; height: 6px; }
 /* Recurring: the Category field only applies to expenses, so it is hidden while Income is chosen.
    CSS (not state) keeps this correct after the form resets. The server ignores a category on income anyway. */
 .recurring-form:has(select[name="kind"] option[value="INCOME"]:checked) .cat-field { display: none; }
+
+/* Goals cards use the Budgets card layout: a status colour on the left edge, then figure, progress and facts. */
+.goal-card { display: grid; gap: 10px; align-content: start; border-left: 4px solid var(--line); }
+.goal-card.ok { border-left-color: var(--income); }
+.goal-card.over { border-left-color: var(--danger); }

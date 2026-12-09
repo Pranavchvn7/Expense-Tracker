@@ -7,6 +7,7 @@ import { emergencyFund, STATIC_TEMPLATES } from "@/lib/goal-templates";
 import { CarRuleCard, HomeDepositCard } from "@/components/GoalCalculators";
 import { monthlyNeeded, percent } from "@/lib/goal-math";
 import { formatMoney } from "@/lib/money";
+import { formatDay } from "@/lib/job-math";
 import { getUserPrefs, getUserToday } from "@/lib/preferences";
 import { parsePaging } from "@/lib/paging";
 import { IconTarget } from "@/components/icons";
@@ -117,75 +118,81 @@ export default async function GoalsPage({
               const pct = percent(g.savedMinor, g.targetMinor);
               const remaining = Math.max(g.targetMinor - g.savedMinor, 0);
               const perMonth = monthlyNeeded(remaining, g.targetDate, today.date);
-              const overdue = g.targetDate && g.targetDate < today.date && remaining > 0;
+              const overdue = Boolean(g.targetDate && g.targetDate < today.date && remaining > 0);
+              const reached = pct >= 100;
+              const status = reached ? "ok" : overdue ? "over" : "";
+              const statusText = reached ? "Reached" : overdue ? "Target date passed" : "In progress";
               return (
-                <details key={g.id} id={`goal-${g.id}`} className="card goal" open>
-                  <summary>
+                <div key={g.id} id={`goal-${g.id}`} className={`card goal-card ${status}`}>
+                  <div className="row between">
                     <span className="goal-title">{g.name}</span>
-                    <span className="goal-meta">
-                      <span className="muted">{formatMoney(g.savedMinor, g.currency)} / {formatMoney(g.targetMinor, g.currency)}</span>
-                      <span className={pct >= 100 ? "tag done" : "tag"}>{pct >= 100 ? "Reached" : `${pct}%`}</span>
-                    </span>
-                  </summary>
-                  <div className="stack goal-body">
-                    <progress max={g.targetMinor} value={Math.min(g.savedMinor, g.targetMinor)} aria-label={`${g.name} progress`} />
-                    {g.targetDate && (
-                      <p className="muted">
-                        By {g.targetDate.toISOString().slice(0, 10)}
-                        {perMonth !== null && <> · about {formatMoney(perMonth, g.currency)} a month</>}
-                        {overdue && <> · target date has passed</>}
-                      </p>
-                    )}
-
-                    <ActionForm action={addContribution} testId="add-contribution" submitLabel="Add money" className="row" resetOnSuccess>
-                      <input type="hidden" name="goalId" value={g.id} />
-                      <label>Amount
-                        <input name="amount" inputMode="decimal" pattern="\d{1,9}(\.\d{1,2})?" placeholder="0.00" required />
-                      </label>
-                      <label>Date
-                        <input name="contributedOn" type="date" defaultValue={today.iso} max={today.iso} required />
-                      </label>
-                    </ActionForm>
-
-                    {g.contributions.length > 0 && (
-                      <>
-                        <p className="muted">{g.contributions.length >= 100 ? "Latest 100 contributions" : `${g.contributions.length} contribution${g.contributions.length === 1 ? "" : "s"}`}</p>
-                        {/* Scrolls inside the card once the list is long. */}
-                        <ul className="contrib scroll">
-                          {g.contributions.map((c) => (
-                            <li key={c.id}>
-                              <ActionForm
-                                action={deleteContribution} testId="delete-contribution"
-                                submitLabel="Undo"
-                                danger
-                                className="row between"
-                                confirmMessage="Remove this contribution?"
-                              >
-                                <input type="hidden" name="id" value={c.id} />
-                                <span>
-                                  <strong>+{formatMoney(c.amountMinor, g.currency)}</strong>{" "}
-                                  <span className="muted">{c.contributedOn.toISOString().slice(0, 10)}</span>
-                                </span>
-                              </ActionForm>
-                            </li>
-                          ))}
-                        </ul>
-                      </>
-                    )}
-
-                    <div className="cell-actions">
-                      <Link className="btn ghost small" href={`/goals/${g.id}/edit`}>Edit</Link>
-                      <ActionForm
-                        action={deleteGoal} testId="delete-goal"
-                        submitLabel="Delete goal"
-                        danger
-                        confirmMessage="Delete this goal and its contributions?"
-                      >
-                        <input type="hidden" name="id" value={g.id} />
-                      </ActionForm>
-                    </div>
+                    <span className={`tag status ${status}`}>{statusText}</span>
                   </div>
-                </details>
+                  <div className="budget-figure">
+                    <strong>{formatMoney(g.savedMinor, g.currency)}</strong>
+                    <span className="muted">of {formatMoney(g.targetMinor, g.currency)} · {pct}%</span>
+                  </div>
+                  {/* <progress> instead of a styled div: the CSP forbids inline style attributes. */}
+                  <progress
+                    max={g.targetMinor}
+                    value={Math.min(g.savedMinor, g.targetMinor)}
+                    aria-label={`${g.name} progress`}
+                  />
+                  <dl className="facts">
+                    <div><dt>Left</dt><dd>{formatMoney(remaining, g.currency)}</dd></div>
+                    <div><dt>By</dt><dd className={overdue ? "error" : undefined}>{g.targetDate ? formatDay(g.targetDate) : "No date"}</dd></div>
+                    <div><dt>About a month</dt><dd>{perMonth !== null ? formatMoney(perMonth, g.currency) : "–"}</dd></div>
+                    <div><dt>Contributions</dt><dd>{g.contributions.length >= 100 ? "100+" : g.contributions.length}</dd></div>
+                  </dl>
+
+                  <ActionForm action={addContribution} testId="add-contribution" submitLabel="Add money" className="row" resetOnSuccess>
+                    <input type="hidden" name="goalId" value={g.id} />
+                    <label>Amount
+                      <input name="amount" inputMode="decimal" pattern="\d{1,9}(\.\d{1,2})?" placeholder="0.00" required />
+                    </label>
+                    <label>Date
+                      <input name="contributedOn" type="date" defaultValue={today.iso} max={today.iso} required />
+                    </label>
+                  </ActionForm>
+
+                  {g.contributions.length > 0 && (
+                    <>
+                      <p className="muted">{g.contributions.length >= 100 ? "Latest 100 contributions" : `${g.contributions.length} contribution${g.contributions.length === 1 ? "" : "s"}`}</p>
+                      {/* Scrolls inside the card once the list is long. */}
+                      <ul className="contrib scroll">
+                        {g.contributions.map((c) => (
+                          <li key={c.id}>
+                            <ActionForm
+                              action={deleteContribution} testId="delete-contribution"
+                              submitLabel="Remove"
+                              danger
+                              className="row between"
+                              confirmMessage="Remove this contribution?"
+                            >
+                              <input type="hidden" name="id" value={c.id} />
+                              <span>
+                                <strong>+{formatMoney(c.amountMinor, g.currency)}</strong>{" "}
+                                <span className="muted">{formatDay(c.contributedOn)}</span>
+                              </span>
+                            </ActionForm>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+
+                  <div className="cell-actions">
+                    <Link className="btn ghost small" href={`/goals/${g.id}/edit`}>Edit</Link>
+                    <ActionForm
+                      action={deleteGoal} testId="delete-goal"
+                      submitLabel="Delete goal"
+                      danger
+                      confirmMessage="Delete this goal and its contributions?"
+                    >
+                      <input type="hidden" name="id" value={g.id} />
+                    </ActionForm>
+                  </div>
+                </div>
               );
             })}
           </div>
