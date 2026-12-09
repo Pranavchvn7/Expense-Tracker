@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CollapsibleCard } from "@/components/cards/CollapsibleCard";
 import { FreelanceOff } from "@/components/FreelanceOff";
 import { IconChevronLeft, IconChevronRight } from "@/components/icons";
 import { addMonthsKey } from "@/lib/chart-math";
@@ -57,7 +58,7 @@ export default async function CalendarPage({
         </div>
       </div>
 
-      <div className="card section" data-testid="calendar">
+      <CollapsibleCard title="Month" testId="calendar">
         <div className="cal-head" aria-hidden="true">
           {WEEKDAYS.map((d) => <span key={d}>{d}</span>)}
         </div>
@@ -90,13 +91,9 @@ export default async function CalendarPage({
           })}
         </div>
         <p className="muted cal-legend">Teal: upcoming · Green: completed · Red: needs updating or double booked · Struck through: cancelled</p>
-      </div>
+      </CollapsibleCard>
 
-      <div className="card section" data-testid="cal-agenda">
-        <div className="card-head">
-          <h2>{dayLabel}</h2>
-          <Link className="btn soft small" href="/jobs?add=1" data-testid="cal-agenda-add">Add a job</Link>
-        </div>
+      <CollapsibleCard title={dayLabel} testId="cal-agenda" actions={<Link className="btn soft small" href="/jobs?add=1" data-testid="cal-agenda-add">Add a job</Link>}>
         {dayJobs.length === 0 ? (
           <p className="muted">Nothing booked this day.</p>
         ) : (
@@ -128,7 +125,7 @@ export default async function CalendarPage({
             })}
           </ul>
         )}
-      </div>
+      </CollapsibleCard>
     </>
   );
 }

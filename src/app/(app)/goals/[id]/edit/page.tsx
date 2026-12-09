@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CollapsibleCard } from "@/components/cards/CollapsibleCard";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/ActionForm";
 import { updateGoal } from "@/actions/goals";
@@ -14,7 +15,8 @@ export default async function EditGoalPage({ params }: { params: Promise<{ id: s
   return (
     <>
       <div className="page-head"><h1>Edit goal</h1></div>
-      <ActionForm action={updateGoal} testId="update-goal" submitLabel="Save changes" className="card stack" successHref="/goals">
+      <CollapsibleCard title="Goal details">
+        <ActionForm action={updateGoal} testId="update-goal" submitLabel="Save changes" className="stack" successHref="/goals">
         <input type="hidden" name="id" value={goal.id} />
         <label>Name
           <input name="name" maxLength={80} defaultValue={goal.name} required />
@@ -33,7 +35,8 @@ export default async function EditGoalPage({ params }: { params: Promise<{ id: s
             <input name="targetDate" type="date" defaultValue={goal.targetDate ? goal.targetDate.toISOString().slice(0, 10) : ""} />
           </label>
         </div>
-      </ActionForm>
+        </ActionForm>
+      </CollapsibleCard>
       <p><Link href="/goals">Cancel</Link></p>
     </>
   );

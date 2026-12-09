@@ -1493,3 +1493,13 @@ progress.share { width: 100%; height: 6px; }
 @media (max-width: 719px) {
   :root { --control-h: 44px; }
 }
+
+/* Collapsible cards: the heading row is the toggle, and a chevron turns when the card opens. */
+.collapsible > summary.collapsible-head { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.collapsible > summary.collapsible-head::-webkit-details-marker { display: none; }
+.collapsible > summary.collapsible-head::after { content: ""; flex: none; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform 0.2s ease; margin: 0 4px 4px; opacity: 0.6; }
+.collapsible[open] > summary.collapsible-head::after { transform: rotate(-135deg); margin-bottom: 0; }
+.collapsible > summary.collapsible-head:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
+.collapsible-title { margin: 0; font-size: 1.05rem; }
+.collapsible-body { display: grid; gap: 12px; margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { .collapsible > summary.collapsible-head::after { transition: none; } }

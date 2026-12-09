@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CollapsibleCard } from "@/components/cards/CollapsibleCard";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/ActionForm";
 import { deleteJob, setJobStatus } from "@/actions/jobs";
@@ -65,8 +66,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
         </div>
       )}
 
-      <div className="card section" data-testid="job-details">
-        <h2>Details</h2>
+      <CollapsibleCard title="Details" testId="job-details">
         <dl className="kv">
           <div><dt>Client</dt><dd><Link href={`/clients/${job.client.id}`}>{job.client.name}</Link></dd></div>
           <div><dt>Service</dt><dd>{job.serviceType ?? <span className="muted">—</span>}</dd></div>
@@ -74,13 +74,9 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
           <div><dt>Agreed amount</dt><dd>{job.agreedAmountMinor > 0 ? formatMoney(job.agreedAmountMinor, job.currency) : <span className="muted">Not agreed yet</span>}</dd></div>
           <div><dt>Notes</dt><dd className="pre">{job.notes ?? <span className="muted">—</span>}</dd></div>
         </dl>
-      </div>
+      </CollapsibleCard>
 
-      <div className="card section" data-testid="job-money">
-        <div className="card-head">
-          <h2>Payments</h2>
-          <span className={`tag pay-${pay.state === "none" ? "unpaid" : pay.state}`} data-testid="pay-status">{pay.label}</span>
-        </div>
+      <CollapsibleCard title="Payments" testId="job-money" actions={<span className={`tag pay-${pay.state === "none" ? "unpaid" : pay.state}`} data-testid="pay-status">{pay.label}</span>}>
         <dl className="money-summary" data-testid="pay-summary">
           <div><dt>Agreed</dt><dd data-testid="pay-agreed">{job.agreedAmountMinor > 0 ? formatMoney(job.agreedAmountMinor, job.currency) : "—"}</dd></div>
           <div><dt>Received</dt><dd data-testid="pay-received">{formatMoney(pay.paidMinor, job.currency)}</dd></div>
@@ -138,12 +134,9 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
           </div>
         </details>
         {payments.length > 0 && <p><Link href={`/income?job=${job.id}`} data-testid="job-income-link">In Income</Link></p>}
-      </div>
+      </CollapsibleCard>
 
-      <div className="card section" data-testid="job-costs">
-        <div className="card-head">
-          <h2>Costs and profit</h2>
-        </div>
+      <CollapsibleCard title="Costs and profit" testId="job-costs">
         <dl className="money-summary" data-testid="cost-summary">
           <div><dt>Costs</dt><dd data-testid="cost-total">{formatMoney(costTotal, job.currency)}</dd></div>
           <div><dt>Profit so far</dt><dd data-testid="profit-now">{formatMoney(profit.profitMinor, job.currency)}</dd></div>
@@ -208,10 +201,9 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
           </div>
         </details>
         {costs.length > 0 && <p><Link href={`/expenses?job=${job.id}`} data-testid="job-expenses-link">In Expenses</Link></p>}
-      </div>
+      </CollapsibleCard>
 
-      <div className="card section">
-        <h2>Manage</h2>
+      <CollapsibleCard title="Manage">
         <div className="actions">
           {job.status !== "COMPLETED" && job.status !== "CANCELLED" && (
             <ActionForm action={setJobStatus} testId="set-job-status" submitLabel="Mark completed">
@@ -242,7 +234,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
           </ActionForm>
         </div>
         <p className="muted">Cancelling keeps the job for your records. Deleting removes it for good.</p>
-      </div>
+      </CollapsibleCard>
       <p><Link href="/jobs">← All jobs</Link></p>
     </>
   );
