@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { SoftForm } from "@/components/SoftForm";
+import { IconDownload } from "@/components/icons";
 
 type Cat = { id: string; name: string };
 
@@ -20,7 +21,9 @@ export function ReportFilters({
   categories,
   selected,
   includeNone,
+  pdfHref,
 }: {
+  pdfHref: string;
   period: "month" | "year" | "custom";
   month: string;
   year: string;
@@ -35,7 +38,8 @@ export function ReportFilters({
   const [p, setP] = useState(period);
   const count = selected.length + (includeNone ? 1 : 0);
   return (
-    <SoftForm className="card stack" action="/reports" busyId="report-body" label="Report filters">
+    <SoftForm className="card stack" action="/reports" busyId="report-body" label="Period report">
+      <input type="hidden" name="view" value="period" />
       <div className="row">
         <label>Period
           <select data-testid="report-period" name="period" value={p} onChange={(e) => setP(e.target.value as typeof p)}>
@@ -75,6 +79,8 @@ export function ReportFilters({
       </details>
       <div className="actions">
         <button className="btn" type="submit" data-testid="report-submit">Show report</button>
+        {/* Plain <a>, not <Link>: prefetching would generate the PDF and use up the rate limit. */}
+        <a className="btn soft" href={pdfHref} data-testid="report-pdf"><IconDownload />Download PDF</a>
       </div>
     </SoftForm>
   );
