@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CollapsibleCard } from "@/components/cards/CollapsibleCard";
 import { notFound } from "next/navigation";
 import { getPublicReport } from "@/lib/queries";
 import { formatMoney, monthLabel } from "@/lib/money";
@@ -19,7 +20,7 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
   return (
     <main className="plain">
       <h1>Summary for {monthLabel(report.month)}</h1>
-      <div className="card">
+      <CollapsibleCard title="By category">
         <table>
           <thead><tr><th>Category</th><th className="num">Total</th></tr></thead>
           <tbody>
@@ -31,7 +32,7 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
             ))}
           </tbody>
         </table>
-      </div>
+      </CollapsibleCard>
     </main>
   );
 }

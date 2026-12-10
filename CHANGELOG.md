@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.21
+### Changed
+- Collapsible cards on public pages: the verify-email "Did not get it?" card (closed by default) and the shared monthly summary
+- Sign-in, sign-up, reset, two-factor and empty-state pages are unchanged: their single card is the page itself
+
 ## 0.8.20
 ### Fixed
 - Phone: the page no longer scrolls sideways when the bottom bar is scrolled to the current page; the bottom bar stays fixed at the bottom at full width
