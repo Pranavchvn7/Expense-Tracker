@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { monthLabel } from "@/lib/money";
+import { getUserToday } from "@/lib/preferences";
+import { MonthNav } from "@/components/MonthNav";
 import { CollapsibleCard } from "@/components/cards/CollapsibleCard";
 import { ActionForm } from "@/components/ActionForm";
 import { ClientFields } from "@/components/ClientFields";
@@ -54,6 +57,7 @@ export default async function ClientsPage({
   const sortParams = { q: keep.q, status: keep.status, pp: keep.pp };
   const hasFilter = Boolean(q || status !== "active");
 
+  const today = await getUserToday();
   return (
     <>
       <div className="page-head">
@@ -61,9 +65,7 @@ export default async function ClientsPage({
           <h1>Clients</h1>
           <p>{counts.active} active{counts.archived > 0 ? ` · ${counts.archived} archived` : ""}</p>
         </div>
-        <div className="actions">
-          <Link className="btn ghost small" href="/clients/export" prefetch={false} data-testid="clients-export">Export CSV</Link>
-        </div>
+        <MonthNav label={monthLabel(today.month)} inert />
       </div>
 
       {sources.length > 0 && (

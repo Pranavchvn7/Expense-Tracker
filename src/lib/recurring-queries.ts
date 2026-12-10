@@ -47,10 +47,17 @@ export async function getRule(id: string) {
  * Estimated monthly totals of the active items in one currency: weekly x 52/12, monthly x 1, yearly / 12.
  * Items that have already ended (end date before today) are left out.
  */
-export async function monthlyRecurringTotals(currency: string, today: Date) {
+/** Totals for rules that are running at some point in [start, end). */
+export async function monthlyRecurringTotals(currency: string, start: Date, end: Date) {
   const { userId } = await requireSession();
   const rows = await prisma.recurringRule.findMany({
-    where: { userId, active: true, currency, OR: [{ endDate: null }, { endDate: { gte: today } }] },
+    where: {
+      userId,
+      active: true,
+      currency,
+      startDate: { lt: end },
+      OR: [{ endDate: null }, { endDate: { gte: start } }],
+    },
     select: { kind: true, amountMinor: true, frequency: true },
   });
   const factor = { WEEKLY: 52 / 12, MONTHLY: 1, YEARLY: 1 / 12 } as const;

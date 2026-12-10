@@ -80,25 +80,12 @@ export default async function JobsPage({
           <h1>Jobs</h1>
           <p>{monthLabel(month)}</p>
         </div>
-        <Link className="btn ghost small" href="/jobs/export" prefetch={false} data-testid="jobs-export">Export CSV</Link>
         <div className="month-nav top-month" aria-label="Choose month">
           <Link href={monthHref(addMonthsKey(month, -1))} aria-label="Previous month"><IconChevronLeft /></Link>
           <span className="current">{monthLabel(month)}</span>
           <Link href={monthHref(addMonthsKey(month, 1))} aria-label="Next month"><IconChevronRight /></Link>
         </div>
       </div>
-
-      <CollapsibleCard title="Busiest months" testId="busiest-months" actions={<span className="muted">Last 12 months</span>}>
-        {busy.length === 0 ? (
-          <p className="muted">No jobs in the last 12 months yet.</p>
-        ) : (
-          <ul className="src-list">
-            {busy.map((b) => (
-              <li key={b.month}><span>{monthLabel(b.month)}</span><span className="num">{b.count} job{b.count === 1 ? "" : "s"}</span></li>
-            ))}
-          </ul>
-        )}
-      </CollapsibleCard>
 
       <div className="grid stats section" data-testid="job-summary">
         <Link className="card stat" href={tileHref("completed")} data-testid="job-count-completed">
@@ -119,6 +106,19 @@ export default async function JobsPage({
           <span className="hint">This month</span>
         </Link>
       </div>
+
+      <CollapsibleCard title="Busiest months" defaultOpen={false} testId="busiest-months" actions={<span className="muted">Last 12 months</span>}>
+        {busy.length === 0 ? (
+          <p className="muted">No jobs in the last 12 months yet.</p>
+        ) : (
+          <ul className="src-list">
+            {busy.map((b) => (
+              <li key={b.month}><span>{monthLabel(b.month)}</span><span className="num">{b.count} job{b.count === 1 ? "" : "s"}</span></li>
+            ))}
+          </ul>
+        )}
+      </CollapsibleCard>
+
 
       {due.length > 0 && (
         <CollapsibleCard title="Payments due" testId="due-card" actions={<Link className="btn soft small" href="/jobs/due" data-testid="due-see-all">See all</Link>}>
