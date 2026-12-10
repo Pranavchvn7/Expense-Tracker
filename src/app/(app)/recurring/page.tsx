@@ -1,11 +1,14 @@
 import Link from "next/link";
+import { monthSchema } from "@/lib/validation";
+import { addMonthsKey } from "@/lib/chart-math";
+import { MonthNav } from "@/components/MonthNav";
 import { CollapsibleCard } from "@/components/cards/CollapsibleCard";
 import { RowMenu } from "@/components/RowMenu";
 import { ActionForm } from "@/components/ActionForm";
 import { createRule, deleteRule, toggleRule } from "@/actions/recurring";
 import { listRules, monthlyRecurringTotals } from "@/lib/recurring-queries";
-import { listCategories } from "@/lib/queries";
-import { formatMoney } from "@/lib/money";
+import { listCategories, monthRange } from "@/lib/queries";
+import { formatMoney, monthLabel } from "@/lib/money";
 import { formatDay } from "@/lib/job-math";
 import { IconRepeat } from "@/components/icons";
 import { getUserPrefs, getUserToday } from "@/lib/preferences";
@@ -22,13 +25,16 @@ export default async function RecurringPage({
 }) {
   const sp = await searchParams;
   const { page, perPage } = parsePaging(sp);
+  const rawMonth = monthSchema.safeParse(Array.isArray(sp.month) ? sp.month[0] : sp.month);
   const [{ rows: rules, hasNext }, cats, today, prefs] = await Promise.all([
     listRules(page, perPage),
     listCategories(),
     getUserToday(),
     getUserPrefs(),
   ]);
-  const totals = await monthlyRecurringTotals(prefs.currency, today.date);
+  const month = rawMonth.success && rawMonth.data <= today.month ? rawMonth.data : today.month;
+  const { start, end } = monthRange(month);
+  const totals = await monthlyRecurringTotals(prefs.currency, start, end);
   const monthlyNet = totals.incomeMinor - totals.expenseMinor;
 
   return (
@@ -38,6 +44,12 @@ export default async function RecurringPage({
           <h1>Recurring</h1>
           <p>Rent, subscriptions, salary: added automatically when they fall due</p>
         </div>
+        <MonthNav
+          label={monthLabel(month)}
+          prevHref={`/recurring?month=${addMonthsKey(month, -1)}`}
+          nextHref={`/recurring?month=${addMonthsKey(month, 1)}`}
+          nextDisabled={month >= today.month}
+        />
       </div>
 
       {/* Open by default when there is nothing yet, so the first item is one tap away. */}

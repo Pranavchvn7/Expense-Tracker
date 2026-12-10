@@ -1,9 +1,12 @@
 import { ImportForm } from "@/components/ImportForm";
+import { monthLabel } from "@/lib/money";
+import { MonthNav } from "@/components/MonthNav";
 import { CollapsibleCard } from "@/components/cards/CollapsibleCard";
-import { getUserCurrency } from "@/lib/preferences";
+import { getUserCurrency, getUserToday } from "@/lib/preferences";
 
 export default async function ImportPage() {
   const currency = await getUserCurrency();
+  const today = await getUserToday();
   return (
     <>
       <div className="page-head">
@@ -11,6 +14,7 @@ export default async function ImportPage() {
           <h1>Import from CSV</h1>
           <p>Bring in a bank or spreadsheet export. You see a preview before anything is saved.</p>
         </div>
+        <MonthNav label={monthLabel(today.month)} inert />
       </div>
 
       <ImportForm currency={currency} />

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.0
+### Changed
+- Month nav: fixed at the top right on desktop on Income, Jobs, Calendar, Budgets, Recurring; shown greyed out on Clients, Debts, Goals and Import, where the month has no effect. Recurring totals follow the selected month.
+- Export and import CSV buttons removed from page headers (Expenses, Income, Jobs, Clients). The export moves to the Import page in a later release.
+- Expenses: "Paid with" starts collapsed; the Recurring tag sits with the category label
+- Jobs: "Busiest months" starts collapsed and sits below the status cards
+- Calendar: "Add a job" removed from the header
+- Debts: "Add debt" removed from the header (the form is still on the page)
+- Budgets: button text stays inside its shape
+
 ## 0.8.21
 ### Changed
 - Collapsible cards on public pages: the verify-email "Did not get it?" card (closed by default) and the shared monthly summary

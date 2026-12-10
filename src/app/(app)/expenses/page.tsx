@@ -17,7 +17,7 @@ import { parseListQuery } from "@/lib/validation";
 import { parsePaging, buildHref } from "@/lib/paging";
 import { getUserToday } from "@/lib/preferences";
 import { COST_LABEL } from "@/lib/pay-math";
-import { IconDownload, IconInbox, IconUpload } from "@/components/icons";
+import { IconInbox } from "@/components/icons";
 
 export default async function ExpensesPage({
   searchParams,
@@ -82,12 +82,6 @@ export default async function ExpensesPage({
           <h1>Expenses</h1>
           <p>{jobId || clientFilter ? "All months" : monthLabel(month)}{totals.length > 0 ? ` · ${totals.map((t) => formatMoney(t._sum.amountMinor ?? 0, t.currency)).join(" · ")}` : ""}</p>
         </div>
-        {/* Plain <a>, not <Link>: prefetching a download would count against the export limit. */}
-        <div className="actions">
-          <Link className="btn soft small" href="/import"><IconUpload />Import CSV</Link>
-          <a className="btn soft small" href={`/expenses/export?month=${month}`}><IconDownload />This month CSV</a>
-          <a className="btn soft small" href="/expenses/export?all=1"><IconDownload />All CSV</a>
-        </div>
       </div>
 
       {(jobId || clientFilter) && (
@@ -141,7 +135,7 @@ export default async function ExpensesPage({
       </details>
 
       {byMethod.size > 0 && (
-        <CollapsibleCard title="Paid with">
+        <CollapsibleCard title="Paid with" defaultOpen={false}>
           <p className="muted">Tick expenses as matched when you have found them on your bank or card statement; what is left is not matched yet.</p>
           <div className="method-grid">
             {[...byMethod.entries()].map(([key, v]) => (
@@ -231,14 +225,13 @@ export default async function ExpensesPage({
                     <span className="name-block">
                       <span className="name-cell">
                         <span className="nm">{e.description}</span>
-                        {e.recurringRuleId && <span className="tag">Recurring</span>}
                         {e.job && e.costKind && <span className="tag" data-testid="cost-kind">{COST_LABEL[e.costKind]}</span>}
                       </span>
                       {e.job && <span className="muted note" data-testid="cost-job">Job: <Link href={`/jobs/${e.job.id}`}>{e.job.title}</Link> · {e.job.client.name}</span>}
                       {e.note && <span className="muted note">{e.note}</span>}
                     </span>
                   </td>
-                  <td data-label="Category"><CategoryTag name={e.category?.name} color={e.category?.color} /></td>
+                  <td data-label="Category"><CategoryTag name={e.category?.name} color={e.category?.color} />{e.recurringRuleId && <span className="tag">Recurring</span>}</td>
                   <td data-label="Paid with">
                     <span>{e.paymentMethod ? paymentLabel(e.paymentMethod) : <span className="muted">—</span>}</span>
                   </td>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MonthNav } from "@/components/MonthNav";
 import { ActionForm } from "@/components/ActionForm";
 import { Pager } from "@/components/Pager";
 import { addContribution, createGoal, deleteContribution, deleteGoal } from "@/actions/goals";
@@ -6,7 +7,7 @@ import { averageMonthlySpend, listGoalsPage } from "@/lib/goal-queries";
 import { emergencyFund, STATIC_TEMPLATES } from "@/lib/goal-templates";
 import { CarRuleCard, HomeDepositCard } from "@/components/GoalCalculators";
 import { monthlyNeeded, percent } from "@/lib/goal-math";
-import { formatMoney } from "@/lib/money";
+import { formatMoney, monthLabel } from "@/lib/money";
 import { CollapsibleCard } from "@/components/cards/CollapsibleCard";
 import { formatDay } from "@/lib/job-math";
 import { getUserPrefs, getUserToday } from "@/lib/preferences";
@@ -36,6 +37,7 @@ export default async function GoalsPage({
           <h1>Savings goals</h1>
           <p>Set a target, add money towards it and watch it fill up</p>
         </div>
+        <MonthNav label={monthLabel(today.month)} inert />
       </div>
 
       <details className="add" open={goals.length === 0 && page === 1}>

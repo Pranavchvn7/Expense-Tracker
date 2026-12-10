@@ -10,7 +10,6 @@ import { getUserPrefs, getUserToday } from "@/lib/preferences";
 import { Pager } from "@/components/Pager";
 import { parsePaging } from "@/lib/paging";
 import { KIND_LABEL } from "@/lib/pay-math";
-import { IconUpload } from "@/components/icons";
 import { addMonthsKey } from "@/lib/chart-math";
 import { monthSchema, uuid } from "@/lib/validation";
 import { IconChevronLeft, IconChevronRight, IconWallet } from "@/components/icons";
@@ -58,9 +57,6 @@ export default async function IncomePage({
           >
             <IconChevronRight />
           </Link>
-        </div>
-        <div className="actions">
-          <Link className="btn soft small" href="/import"><IconUpload />Import CSV</Link>
         </div>
       </div>
 

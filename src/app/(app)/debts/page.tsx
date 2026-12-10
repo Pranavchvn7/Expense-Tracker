@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MonthNav } from "@/components/MonthNav";
 import { ActionForm } from "@/components/ActionForm";
 import { Pager } from "@/components/Pager";
 import { PayoffWhatIf } from "@/components/PayoffWhatIf";
@@ -46,9 +47,7 @@ export default async function DebtsPage({
           <h1>Debts</h1>
           <p>Track loans and credit cards: see how much of each payment cuts the balance and how much is interest</p>
         </div>
-        <div className="actions">
-          <Link className="btn" href="/debts?add=1">Add debt</Link>
-        </div>
+        <MonthNav label={monthLabel(today.month)} inert />
       </div>
       {otherCount > 0 && (
         <p className="notice" role="note">

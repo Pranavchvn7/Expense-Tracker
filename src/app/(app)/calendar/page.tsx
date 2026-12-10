@@ -54,7 +54,6 @@ export default async function CalendarPage({
         </div>
         <div className="actions">
           {month !== today.month && <Link className="btn soft small" href="/calendar" data-testid="cal-today">Today</Link>}
-          <Link className="btn soft small" href="/jobs?add=1" data-testid="cal-add-job">Add a job</Link>
         </div>
       </div>
 
