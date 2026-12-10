@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.1
+### Changed
+- Reports: three tabs at the top (Period report, Client report, Job report). Each opens its own form.
+- Period report: period, month or range, categories, Show report and Download PDF. Hidden on the other tabs.
+- Client and job reports: one dropdown, Show report, and Download PDF for that report.
+- Reports no longer has a Download PDF button in its header.
+- Tab text stays readable on hover.
+
 ## 0.9.0
 ### Changed
 - Month nav: fixed at the top right on desktop on Income, Jobs, Calendar, Budgets, Recurring; shown greyed out on Clients, Debts, Goals and Import, where the month has no effect. Recurring totals follow the selected month.

@@ -44,7 +44,7 @@ Several forms with the same id can exist on one page (one per row). Narrow with 
 | `expense-records` | The expenses table card |
 | `expense-edit`, `expense-copy`, `copy-cancel` | Row buttons / the "Clear" link after Copy |
 | `filter-filter-expenses` | Expenses filter form (SoftForm testids are `filter-<label as kebab>`) |
-| `filter-report-filters`, `report-period`, `report-submit` | Reports filter form, period select, Show report |
+| `filter-report-filters`, `report-period`, `report-submit`, `report-pdf` | Period report form, period select, Show report, Download PDF |
 | `pager`, `pager-prev`, `pager-next` | Pagination |
 
 ## Dashboard and settings
@@ -94,7 +94,7 @@ Dashboard `dash-freelance` (+ `-top-clients`, `-services`), `fl-received`, `fl-c
 Charts, goal calculators and suggestion cards, report summary cards and "Download PDF" link, budget progress bars, settings module headers, the public share page. Until then use role/label/text locators. If a locator is awkward, that is a signal to add a test id to the app (a tiny change).
 
 ## v0.7.2 Reports picker and app bar
-- `picker-period-btn`, `picker-client-btn`, `picker-job-btn`, `picker-client-select`, `picker-job-select`
+- `report-tab-period`, `report-tab-client`, `report-tab-job` (tabs); `report-form-client`, `report-client-select`, `report-client-show`, `report-client-pdf`; `report-form-job`, `report-job-select`, `report-job-show`, `report-job-pdf`; `report-pdf` (Period report PDF). Older `picker-*` ids were removed in 0.9.1.
 - `client-report-pdf`, `job-report-pdf`, `appbar-search`, `appbar-user`
 
 ## v0.8.3 Clients, jobs, client history
