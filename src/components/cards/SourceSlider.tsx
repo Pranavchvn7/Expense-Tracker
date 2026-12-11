@@ -28,63 +28,90 @@ function iconFor(label: string): ReactNode {
 const SLIDE_MS = 4000;
 
 /**
- * Where clients come from, as one stat-sized card. It changes to the next source every few seconds,
- * pauses while hovered or focused, and stays still for reduced motion. Dots pick a source directly.
+ * Where clients come from, as one stat-sized card.
+ * Desktop (mouse or trackpad): the total shows, and hovering or focusing the card reveals every source with its share.
+ * Touch devices: the card cycles through the sources every few seconds, with dots to pick one.
+ * Reduced motion: nothing cycles on its own; the dots still work.
  */
 export function SourceSlider({ items }: { items: Item[] }) {
   const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [touch, setTouch] = useState(false);
+  const [focused, setFocused] = useState(false);
   const n = items.length;
 
   useEffect(() => {
-    if (n < 2 || paused) return;
-    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    setTouch(window.matchMedia("(hover: none)").matches);
+  }, []);
+
+  useEffect(() => {
+    if (!touch || n < 2 || focused) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const t = window.setInterval(() => setI((c) => (c + 1) % n), SLIDE_MS);
     return () => window.clearInterval(t);
-  }, [n, paused]);
+  }, [n, touch, focused]);
 
   const total = items.reduce((sum, it) => sum + it.count, 0);
   const cur = items[n ? i % n : 0];
+  const pct = (count: number) => (total > 0 ? Math.round((count * 100) / total) : 0);
 
   return (
     <section
       className="card stat source-card"
       aria-label="Where clients come from"
       data-testid="client-sources"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
     >
       <div className="source-top">
         <span className="label">Where clients come from</span>
         {cur && <span className="source-icon">{iconFor(cur.label)}</span>}
       </div>
-      {cur ? (
-        <>
-          <span className="value source-value" key={i}>{cur.count}</span>
-          <span className="hint">{cur.label} · {total > 0 ? Math.round((cur.count * 100) / total) : 0}%</span>
-          {n > 1 && (
-            <div className="source-dots">
-              {items.map((it, idx) => (
-                <button
-                  key={it.label}
-                  type="button"
-                  className={idx === i ? "on" : undefined}
-                  aria-label={`Show ${it.label}`}
-                  aria-current={idx === i ? "true" : undefined}
-                  onClick={() => setI(idx)}
-                />
-              ))}
-            </div>
-          )}
-        </>
-      ) : (
-        <>
-          <span className="value">0</span>
-          <span className="hint">No lead sources recorded yet</span>
-        </>
-      )}
+
+      {/* Touch devices: timed cycle through the sources */}
+      <div className="source-cycle">
+        {cur ? (
+          <>
+            <span className="value source-value" key={i}>{cur.count}</span>
+            <span className="hint">{cur.label} · {pct(cur.count)}%</span>
+            {n > 1 && (
+              <div className="source-dots">
+                {items.map((it, idx) => (
+                  <button
+                    key={it.label}
+                    type="button"
+                    className={idx === i ? "on" : undefined}
+                    aria-label={`Show ${it.label}`}
+                    aria-current={idx === i ? "true" : undefined}
+                    onClick={() => setI(idx)}
+                  />
+                ))}
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            <span className="value">0</span>
+            <span className="hint">No lead sources recorded yet</span>
+          </>
+        )}
+      </div>
+
+      {/* Desktop: total, and every source revealed on hover or focus */}
+      <div className="source-reveal">
+        <span className="value">{total}</span>
+        <span className="hint">{n ? "Hover to see each source" : "No lead sources recorded yet"}</span>
+        {n > 0 && (
+          <ul className="source-list" aria-label="Sources">
+            {items.map((it) => (
+              <li key={it.label}>
+                <span>{it.label}</span>
+                <span className="num">{it.count} · {pct(it.count)}%</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }
