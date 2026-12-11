@@ -17,7 +17,7 @@ const SECTION: Record<string, string> = {
   clients: "Clients",
   jobs: "Jobs",
   calendar: "Calendar",
-  import: "Import",
+  backup: "Backup & restore",
 };
 
 /** Where you are, as clickable crumbs: Section / Detail. Hidden on the dashboard root. */

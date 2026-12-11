@@ -23,6 +23,7 @@ model User {
   // Profile (nothing sensitive): ISO country code and IANA timezone. A null timezone means UTC.
   country       String?   @db.VarChar(2)
   timezone      String?   @db.VarChar(64)
+  lastBackupAt  DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 

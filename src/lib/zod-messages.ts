@@ -42,8 +42,6 @@ export const FIELD_LABELS: Record<string, string> = {
   month: "Month",
   days: "Valid for (days)",
   confirm: "Confirmation",
-  csv: "The file",
-  dateFormat: "Date format",
   country: "Country",
   timezone: "Timezone",
   ref: "Device",
