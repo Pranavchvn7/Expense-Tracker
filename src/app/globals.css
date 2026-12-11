@@ -1598,3 +1598,15 @@ table.responsive td .tag, table.responsive td .name-btn { white-space: nowrap; }
   .nav-link::before, .nav-link .icon { transition: none; }
   .nav-link:hover .icon { transform: none; }
 }
+
+/* ===== 0.12.2: sources card — hover reveal on desktop, timed cycle on touch ===== */
+.source-card { position: relative; overflow: hidden; }
+.source-cycle { display: none; }
+.source-list { position: absolute; inset: 56px 14px 14px; margin: 0; padding: 10px 12px; list-style: none; display: grid; gap: 8px; align-content: start; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow-y: auto; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+.source-list li { display: flex; justify-content: space-between; gap: 8px; font-size: 0.9rem; }
+.source-card:hover .source-list, .source-card:focus-within .source-list { opacity: 1; pointer-events: auto; }
+@media (hover: none) {
+  .source-cycle { display: block; }
+  .source-reveal { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .source-list { transition: none; } }
