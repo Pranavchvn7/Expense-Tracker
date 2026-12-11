@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
 
 type Item = { label: string; count: number };
 
@@ -23,28 +25,65 @@ function iconFor(label: string): ReactNode {
   return ICON_TAG;
 }
 
-/** Where clients come from: a horizontal row of slides, one per source, that the user swipes or scrolls. */
+const SLIDE_MS = 4000;
+
+/**
+ * Where clients come from, as one stat-sized card. It changes to the next source every few seconds,
+ * pauses while hovered or focused, and stays still for reduced motion. Dots pick a source directly.
+ */
 export function SourceSlider({ items }: { items: Item[] }) {
-  const total = items.reduce((n, i) => n + i.count, 0);
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const n = items.length;
+
+  useEffect(() => {
+    if (n < 2 || paused) return;
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const t = window.setInterval(() => setI((c) => (c + 1) % n), SLIDE_MS);
+    return () => window.clearInterval(t);
+  }, [n, paused]);
+
+  const total = items.reduce((sum, it) => sum + it.count, 0);
+  const cur = items[n ? i % n : 0];
+
   return (
-    <section className="card source-slider" aria-label="Where clients come from" data-testid="client-sources">
-      <div className="source-head">
+    <section
+      className="card stat source-card"
+      aria-label="Where clients come from"
+      data-testid="client-sources"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <div className="source-top">
         <span className="label">Where clients come from</span>
-        {total > 0 && <span className="hint">{total} active</span>}
+        {cur && <span className="source-icon">{iconFor(cur.label)}</span>}
       </div>
-      {items.length === 0 ? (
-        <p className="muted">No lead sources recorded yet.</p>
+      {cur ? (
+        <>
+          <span className="value source-value" key={i}>{cur.count}</span>
+          <span className="hint">{cur.label} · {total > 0 ? Math.round((cur.count * 100) / total) : 0}%</span>
+          {n > 1 && (
+            <div className="source-dots">
+              {items.map((it, idx) => (
+                <button
+                  key={it.label}
+                  type="button"
+                  className={idx === i ? "on" : undefined}
+                  aria-label={`Show ${it.label}`}
+                  aria-current={idx === i ? "true" : undefined}
+                  onClick={() => setI(idx)}
+                />
+              ))}
+            </div>
+          )}
+        </>
       ) : (
-        <ul className="source-track">
-          {items.map((i) => (
-            <li key={i.label} className="source-slide">
-              <span className="source-icon">{iconFor(i.label)}</span>
-              <span className="source-name">{i.label}</span>
-              <span className="source-count">{i.count}</span>
-              <span className="muted">{total > 0 ? Math.round((i.count * 100) / total) : 0}% of clients</span>
-            </li>
-          ))}
-        </ul>
+        <>
+          <span className="value">0</span>
+          <span className="hint">No lead sources recorded yet</span>
+        </>
       )}
     </section>
   );

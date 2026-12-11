@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.4
+### Changed
+- Import & export is one page. Import from CSV, then Export to CSV: expenses and income for this month or all, plus jobs and clients (freelance accounts).
+- Income CSV export added (same columns as the import file).
+- The file format guide is collapsed by default.
+
+## 0.9.3
+### Fixed
+- Name buttons and status badges share one size, and badges no longer wrap. Table rows keep their alignment.
+- Where clients come from is one stat-sized card beside the other two. It changes to the next source every few seconds, pauses on hover, and has dots to pick a source.
+
 ## 0.9.2
 ### Changed
 - Clients: three cards at the top (total clients, clients with active jobs, and where clients come from as a horizontal slider with an icon per source). The old sources list is removed.
