@@ -1,13 +1,5 @@
 # Changelog
 
-## 0.11.0
-### Added
-- Income report: a new Reports tab with income for a month, a year, or a custom date range, grouped by source (Salary is one source), with the entries and a PDF.
-- Client report: choose a month, year, or custom date range. Jobs are the ones dated in the range, and payments and costs are the ones dated in it. Balance due stays to date.
-- Client report and income report PDFs follow the range on screen.
-### Changed
-- Client and job report tabs are shown only for freelance accounts; the Period and Income reports are shown for everyone.
-
 ## 0.10.0
 ### Added
 - Backup & restore (replaces Import). Make an encrypted backup of all your data with a password, and restore it after an emergency. Restore replaces all current data, asks for confirmation, and lists what was restored per table, or says that nothing was changed if it fails.
