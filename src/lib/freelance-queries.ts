@@ -5,6 +5,7 @@ import { getUserCurrency } from "@/lib/preferences";
 import { countBy, mergeById, topN, totalsOf, type Ranked } from "@/lib/freelance-math";
 import { paySummary } from "@/lib/pay-math";
 import { paidByJob, costsByJob, paymentsDue } from "@/lib/job-queries";
+import type { ReportRange } from "@/lib/report-range";
 
 // Every query: session first, userId in every where, explicit select, bounded row counts.
 
@@ -77,26 +78,29 @@ export async function freelanceLifetime() {
 }
 
 /** Everything the client report needs. Null when the client is not the caller's. */
-export async function clientReport(clientId: string) {
+export async function clientReport(clientId: string, range?: ReportRange) {
   const { userId } = await requireSession();
   const client = await prisma.client.findFirst({
     where: { id: clientId, userId },
     select: { id: true, name: true },
   });
   if (!client) return null;
+  // With a range, jobs are the ones dated in it and payments and costs are the ones dated in it.
+  // Balance due is always to date, so it stays right whatever range is shown.
   const jobs = await prisma.job.findMany({
-    where: { userId, clientId },
+    where: { userId, clientId, ...(range ? { eventDate: { gte: range.start, lt: range.end } } : {}) },
     orderBy: [{ eventDate: "desc" }, { id: "asc" }],
     take: 500,
     select: { id: true, title: true, serviceType: true, eventDate: true, status: true, agreedAmountMinor: true, currency: true },
   });
   const ids = jobs.map((j) => j.id);
-  const [paid, costs, payments, costRows] = await Promise.all([
+  const [paidAll, paidInRange, costsInRange, payments, costRows] = await Promise.all([
     paidByJob(ids),
-    costsByJob(ids),
+    paidByJob(ids, range),
+    costsByJob(ids, range),
     ids.length
       ? prisma.income.findMany({
-          where: { userId, jobId: { in: ids } },
+          where: { userId, jobId: { in: ids }, ...(range ? { receivedOn: { gte: range.start, lt: range.end } } : {}) },
           orderBy: [{ receivedOn: "asc" }, { createdAt: "asc" }],
           take: 1000,
           select: { id: true, amountMinor: true, currency: true, receivedOn: true, paymentKind: true, job: { select: { title: true } } },
@@ -104,7 +108,7 @@ export async function clientReport(clientId: string) {
       : Promise.resolve([]),
     ids.length
       ? prisma.expense.findMany({
-          where: { userId, jobId: { in: ids } },
+          where: { userId, jobId: { in: ids }, ...(range ? { spentOn: { gte: range.start, lt: range.end } } : {}) },
           orderBy: [{ spentOn: "asc" }, { createdAt: "asc" }],
           take: 1000,
           select: { id: true, amountMinor: true, currency: true, spentOn: true, costKind: true, description: true, job: { select: { title: true } } },
@@ -112,21 +116,22 @@ export async function clientReport(clientId: string) {
       : Promise.resolve([]),
   ]);
   const rows = jobs.map((j) => {
-    const received = paid[j.id] ?? 0;
-    const cost = costs[j.id] ?? 0;
-    return { ...j, receivedMinor: received, costsMinor: cost, profitMinor: received - cost, pay: paySummary(j.agreedAmountMinor, received) };
+    const received = paidInRange[j.id] ?? 0;
+    const cost = costsInRange[j.id] ?? 0;
+    return { ...j, receivedMinor: received, costsMinor: cost, profitMinor: received - cost, pay: paySummary(j.agreedAmountMinor, paidAll[j.id] ?? 0) };
   });
-  const totals = totalsOf(rows.filter((r) => r.status !== "CANCELLED").map((r) => ({ agreedMinor: r.agreedAmountMinor, receivedMinor: r.receivedMinor, costsMinor: r.costsMinor })));
+  const active = rows.filter((r) => r.status !== "CANCELLED");
   // Money on cancelled jobs (a kept deposit) still counts as received and as cost.
-  const cancelled = rows.filter((r) => r.status === "CANCELLED");
-  const receivedAll = totals.receivedMinor + cancelled.reduce((n, r) => n + r.receivedMinor, 0);
-  const costsAll = totals.costsMinor + cancelled.reduce((n, r) => n + r.costsMinor, 0);
+  const all = rows;
+  const owed = totalsOf(active.map((r) => ({ agreedMinor: r.agreedAmountMinor, receivedMinor: paidAll[r.id] ?? 0, costsMinor: 0 })));
+  const receivedAll = all.reduce((n, r) => n + r.receivedMinor, 0);
+  const costsAll = all.reduce((n, r) => n + r.costsMinor, 0);
   return {
     client,
     rows,
     payments,
     costRows,
-    totals: { ...totals, receivedMinor: receivedAll, costsMinor: costsAll, profitMinor: receivedAll - costsAll },
+    totals: { agreedMinor: owed.agreedMinor, balanceMinor: owed.balanceMinor, receivedMinor: receivedAll, costsMinor: costsAll, profitMinor: receivedAll - costsAll },
     currency: jobs[0]?.currency ?? (await getUserCurrency()),
   };
 }

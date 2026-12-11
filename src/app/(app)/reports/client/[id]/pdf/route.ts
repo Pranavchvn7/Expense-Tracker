@@ -7,6 +7,7 @@ import { buildTablePdf } from "@/lib/report-pdf";
 import { STATUS_LABEL } from "@/lib/job-math";
 import { COST_LABEL, KIND_LABEL } from "@/lib/pay-math";
 import { uuid } from "@/lib/validation";
+import { parseReportQuery, resolveRange, searchToRecord } from "@/lib/report-range";
 
 export const dynamic = "force-dynamic";
 
@@ -14,28 +15,30 @@ const num = (minor: number) =>
   `${minor < 0 ? "-" : ""}${new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.abs(minor) / 100)}`;
 
 /** GET /reports/client/<id>/pdf */
-export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
     const { userId } = await requireSession();
     await rateLimit(`report:pdf:${userId}`, 10, 60);
     const id = uuid.safeParse((await ctx.params).id);
     if (!id.success) throw notFound();
     if ((await getUserPrefs()).workMode === "SALARIED") throw notFound();
-    const r = await clientReport(id.data);
-    if (!r) throw notFound();
     const today = await getUserToday();
+    const { input } = parseReportQuery(searchToRecord(new URL(req.url).searchParams));
+    const { range } = resolveRange(input, today.iso);
+    const r = await clientReport(id.data, range);
+    if (!r) throw notFound();
     const t = r.totals;
     const bytes = await buildTablePdf({
       title: "Client report",
       subtitle: r.client.name,
-      note: `Amounts in ${r.currency}`,
+      note: `${range.label} · Amounts in ${r.currency}`,
       generatedOn: today.iso,
       summary: [
         ["Jobs", String(r.rows.length)],
         ["Agreed (excluding cancelled)", num(t.agreedMinor)],
-        ["Received", num(t.receivedMinor)],
-        ["Balance due", num(t.balanceMinor)],
-        ["Job costs", num(t.costsMinor)],
+        ["Received in period", num(t.receivedMinor)],
+        ["Balance due (to date)", num(t.balanceMinor)],
+        ["Job costs in period", num(t.costsMinor)],
         ["Profit (received minus costs)", num(t.profitMinor)],
       ],
       tables: [

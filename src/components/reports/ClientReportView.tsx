@@ -5,7 +5,7 @@ import { formatDay, jobBucket, STATUS_LABEL } from "@/lib/job-math";
 import { formatMoney } from "@/lib/money";
 import { COST_LABEL, KIND_LABEL } from "@/lib/pay-math";
 
-export function ClientReportView({ r, todayIso }: { r: ClientReport; todayIso: string }) {
+export function ClientReportView({ r, todayIso, periodLabel, pdfHref }: { r: ClientReport; todayIso: string; periodLabel: string; pdfHref: string }) {
   const cur = r.currency;
   const t = r.totals;
   return (
@@ -13,19 +13,19 @@ export function ClientReportView({ r, todayIso }: { r: ClientReport; todayIso: s
       <div className="view-head">
         <div>
           <h2>{r.client.name}</h2>
-          <p className="muted">All jobs, all dates · {r.rows.length} job{r.rows.length === 1 ? "" : "s"} · {cur}</p>
+          <p className="muted">{periodLabel} · jobs dated in this period · {r.rows.length} job{r.rows.length === 1 ? "" : "s"} · {cur}</p>
         </div>
         <div className="actions">
           <Link className="btn soft small" href={`/clients/${r.client.id}`} data-testid="client-report-open">Client</Link>
           {/* Plain <a>, not <Link>: prefetching would generate the PDF and use up the rate limit. */}
-          <a className="btn small" href={`/reports/client/${r.client.id}/pdf`} data-testid="client-report-pdf"><IconDownload />PDF</a>
+          <a className="btn small" href={pdfHref} data-testid="client-report-pdf"><IconDownload />PDF</a>
         </div>
       </div>
 
       <div className="grid stats" data-testid="client-report-summary">
         <div className="card stat"><span className="label">Jobs</span><span className="value" data-testid="cr-jobs">{r.rows.length}</span></div>
         <div className="card stat income"><span className="label">Received</span><span className="value" data-testid="cr-received">{formatMoney(t.receivedMinor, cur)}</span><span className="hint">of {formatMoney(t.agreedMinor, cur)}</span></div>
-        <div className="card stat spend"><span className="label">Balance due</span><span className="value" data-testid="cr-balance">{formatMoney(t.balanceMinor, cur)}</span></div>
+        <div className="card stat spend"><span className="label">Balance due (to date)</span><span className="value" data-testid="cr-balance">{formatMoney(t.balanceMinor, cur)}</span></div>
         <div className={`card stat ${t.profitMinor >= 0 ? "pos" : "neg"}`}><span className="label">Profit</span><span className="value" data-testid="cr-profit">{formatMoney(t.profitMinor, cur)}</span><span className="hint">after {formatMoney(t.costsMinor, cur)} costs</span></div>
       </div>
 
