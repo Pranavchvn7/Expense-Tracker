@@ -63,11 +63,14 @@ export async function getClient(id: string) {
 
 export async function clientCounts() {
   const { userId } = await requireSession();
-  const [active, archived] = await Promise.all([
+  const [active, archived, withActiveJobs] = await Promise.all([
     prisma.client.count({ where: { userId, archived: false } }),
     prisma.client.count({ where: { userId, archived: true } }),
+    prisma.client.count({
+      where: { userId, archived: false, jobs: { some: { userId, status: { in: ["ENQUIRY", "BOOKED"] as const } } } },
+    }),
   ]);
-  return { active, archived };
+  return { active, archived, withActiveJobs };
 }
 
 /** Lead sources of this user's active clients (blank when not recorded), for the lead-source summary. */

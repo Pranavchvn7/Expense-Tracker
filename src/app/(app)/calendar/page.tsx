@@ -66,7 +66,9 @@ export default async function CalendarPage({
             const list = sortDay(byDay[c.iso] ?? []);
             const active = list.filter((j) => j.status !== "CANCELLED");
             const clash = active.some((j) => clashes.has(j.id));
-            const cls = ["cal-day", !c.inMonth && "out", c.iso === today.iso && "today", c.iso === selected && "sel", clash && "clash"].filter(Boolean).join(" ");
+            const states = active.map((j) => jobBucket(j.status, j.iso, today.iso));
+            const dayState = states.includes("overdue") ? "overdue" : states.includes("upcoming") ? "upcoming" : states.includes("completed") ? "completed" : "";
+            const cls = ["cal-day", !c.inMonth && "out", c.iso === today.iso && "today", c.iso === selected && "sel", clash && "clash", dayState && `has-jobs day-${dayState}`].filter(Boolean).join(" ");
             return (
               <Link
                 key={c.iso}
@@ -106,19 +108,21 @@ export default async function CalendarPage({
               const top = others[0];
               return (
                 <li key={j.id} data-testid="agenda-item">
-                  <span className="agenda-time">{timeRangeLabel(j.startTime, j.endTime) || "All day"}</span>
-                  <span className="name-block">
-                    <span className="name-cell">
-                      <Link className="nm" href={`/jobs/${j.id}`}>{j.title}</Link>
-                      <span className={`tag st-${bucket}`}>{bucket === "overdue" ? `${STATUS_LABEL[j.status]} · update` : STATUS_LABEL[j.status]}</span>
+                  <div className="agenda-top">
+                    <Link className="name-btn" href={`/jobs/${j.id}`}>{j.title}</Link>
+                    <span className={`tag st-${bucket}`}>{bucket === "overdue" ? `${STATUS_LABEL[j.status]} · update` : STATUS_LABEL[j.status]}</span>
+                  </div>
+                  <dl className="facts agenda-facts">
+                    <div><dt>Time</dt><dd>{timeRangeLabel(j.startTime, j.endTime) || "All day"}</dd></div>
+                    <div><dt>Client</dt><dd><Link href={`/clients/${j.client.id}`}>{j.client.name}</Link></dd></div>
+                    <div><dt>City</dt><dd>{j.client.city ?? <span className="muted">—</span>}</dd></div>
+                    <div><dt>Venue</dt><dd>{j.location ?? <span className="muted">—</span>}</dd></div>
+                  </dl>
+                  {top && (
+                    <span className="clash-note" role="note" data-testid="agenda-clash">
+                      {top.kind === "overlap" ? "Overlaps with" : "Same day as"} {others.map((o) => o.job.title).join(", ")}
                     </span>
-                    <span className="muted note"><Link href={`/clients/${j.client.id}`}>{j.client.name}</Link>{j.location ? ` · ${j.location}` : ""}</span>
-                    {top && (
-                      <span className="clash-note" role="note" data-testid="agenda-clash">
-                        {top.kind === "overlap" ? "Overlaps with" : "Same day as"} {others.map((o) => o.job.title).join(", ")}
-                      </span>
-                    )}
-                  </span>
+                  )}
                 </li>
               );
             })}

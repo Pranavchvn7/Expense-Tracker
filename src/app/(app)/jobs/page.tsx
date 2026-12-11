@@ -127,7 +127,7 @@ export default async function JobsPage({
               <li key={d.id} data-testid="due-card-row">
                 <span className="agenda-time">{formatDay(d.eventDate)}</span>
                 <span className="name-block">
-                  <span className="name-cell"><Link className="nm" href={`/jobs/${d.id}`}>{d.title}</Link></span>
+                  <span className="name-cell"><Link className="name-btn" href={`/jobs/${d.id}`}>{d.title}</Link></span>
                   <span className="muted note">{d.client.name} · owes {formatMoney(d.balanceMinor, d.currency)}</span>
                 </span>
               </li>
@@ -218,7 +218,7 @@ export default async function JobsPage({
                     <td data-label="Time">{when || <span className="muted">—</span>}</td>
                     <td data-label="Job">
                       <span className="name-block">
-                        <span className="name-cell"><Link className="nm" href={`/jobs/${j.id}`}>{j.title}</Link></span>
+                        <span className="name-cell"><Link className="name-btn" href={`/jobs/${j.id}`}>{j.title}</Link></span>
                         {j.location && <span className="muted note">{j.location}</span>}
                       </span>
                     </td>
