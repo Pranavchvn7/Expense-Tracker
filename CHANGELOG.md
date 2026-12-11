@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.4
+### Changed
+- Import & export is one page. Import from CSV, then Export to CSV: expenses and income for this month or all, plus jobs and clients (freelance accounts).
+- Income CSV export added (same columns as the import file).
+- The file format guide is collapsed by default.
+
 ## 0.9.3
 ### Fixed
 - Name buttons and status badges share one size, and badges no longer wrap. Table rows keep their alignment.

@@ -2,24 +2,58 @@ import { ImportForm } from "@/components/ImportForm";
 import { monthLabel } from "@/lib/money";
 import { MonthNav } from "@/components/MonthNav";
 import { CollapsibleCard } from "@/components/cards/CollapsibleCard";
-import { getUserCurrency, getUserToday } from "@/lib/preferences";
+import { getUserCurrency, getUserPrefs, getUserToday } from "@/lib/preferences";
+import { IconDownload } from "@/components/icons";
+
+type ExportRow = { label: string; href: string };
 
 export default async function ImportPage() {
-  const currency = await getUserCurrency();
-  const today = await getUserToday();
+  const [currency, prefs, today] = await Promise.all([getUserCurrency(), getUserPrefs(), getUserToday()]);
+  const freelance = prefs.workMode !== "SALARIED";
+
+  // Plain <a> links, not <Link>: prefetching a download would count against the export limit.
+  const exports: ExportRow[] = [
+    { label: `Expenses · ${monthLabel(today.month)}`, href: `/expenses/export?month=${today.month}` },
+    { label: "Expenses · all", href: "/expenses/export?all=1" },
+    { label: `Income · ${monthLabel(today.month)}`, href: `/income/export?month=${today.month}` },
+    { label: "Income · all", href: "/income/export?all=1" },
+    ...(freelance
+      ? [
+          { label: "Jobs · all", href: "/jobs/export" },
+          { label: "Clients · all", href: "/clients/export" },
+        ]
+      : []),
+  ];
+
   return (
     <>
       <div className="page-head">
         <div>
-          <h1>Import from CSV</h1>
-          <p>Bring in a bank or spreadsheet export. You see a preview before anything is saved.</p>
+          <h1>Import &amp; export</h1>
+          <p>Bring in a bank or spreadsheet file, or download your records as CSV.</p>
         </div>
         <MonthNav label={monthLabel(today.month)} inert />
       </div>
 
-      <ImportForm currency={currency} />
+      <CollapsibleCard title="Import from CSV" testId="import-card">
+        <ImportForm currency={currency} />
+      </CollapsibleCard>
 
-      <CollapsibleCard title="File format" actions={<a className="btn soft small" href="/sample-import.csv" download>Download sample CSV</a>}>
+      <CollapsibleCard title="Export to CSV" testId="export-card">
+        <p className="muted">Each download is a CSV file you can open in Excel or Google Sheets.</p>
+        <ul className="src-list" data-testid="export-list">
+          {exports.map((x) => (
+            <li key={x.href}>
+              <span>{x.label}</span>
+              <a className="btn soft small" href={x.href} download data-testid="export-download">
+                <IconDownload />Download
+              </a>
+            </li>
+          ))}
+        </ul>
+      </CollapsibleCard>
+
+      <CollapsibleCard title="File format" defaultOpen={false} actions={<a className="btn soft small" href="/sample-import.csv" download>Download sample CSV</a>}>
         <ol className="steps">
           <li>
             <strong>Add column names in the first row.</strong> You need <strong>Date</strong>, <strong>Description</strong>
