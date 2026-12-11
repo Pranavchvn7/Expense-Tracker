@@ -3,8 +3,7 @@
 import { useState, useTransition } from "react";
 import { createBackupFile, type BackupFile } from "@/actions/backup";
 import type { ActionResult } from "@/lib/errors";
-import { PASSWORD_MIN, PASSWORD_MAX } from "@/lib/backup-crypto";
-import { TABLE_KEYS, TABLE_LABELS, totalRecords } from "@/lib/backup-labels";
+import { PASSWORD_MIN, PASSWORD_MAX, TABLE_KEYS, TABLE_LABELS, totalRecords } from "@/lib/backup-labels";
 
 function download(f: BackupFile) {
   const binary = atob(f.base64);

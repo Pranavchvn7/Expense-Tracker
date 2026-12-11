@@ -15,8 +15,7 @@ const IV_BYTES = 12;
 const TAG_BYTES = 16;
 const KDF = { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 
-export const PASSWORD_MIN = 10;
-export const PASSWORD_MAX = 200;
+export { PASSWORD_MIN, PASSWORD_MAX } from "@/lib/backup-labels";
 
 /** Thrown for any problem with a backup file or password. The message is safe to show. */
 export class BackupFileError extends Error {}

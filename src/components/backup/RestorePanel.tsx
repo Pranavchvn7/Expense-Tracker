@@ -3,8 +3,7 @@
 import { useState, useTransition } from "react";
 import { restoreFromBackup, type RestoreSummary } from "@/actions/backup";
 import type { ActionResult } from "@/lib/errors";
-import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/backup-crypto";
-import { TABLE_KEYS, TABLE_LABELS, totalRecords } from "@/lib/backup-labels";
+import { PASSWORD_MAX, PASSWORD_MIN, TABLE_KEYS, TABLE_LABELS, totalRecords } from "@/lib/backup-labels";
 
 /**
  * Restores a backup. It replaces all current data, so the user must tick a box first. The summary
