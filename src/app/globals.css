@@ -1542,8 +1542,30 @@ table.responsive td .tag, table.responsive td .name-btn { white-space: nowrap; }
 .agenda-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .agenda-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px 16px; margin: 0; }
 
-/* ===== 0.9.5: wide tables stay inside their card ===== */
-/* A table wider than its card scrolls inside the card instead of spilling past its edge. */
-.card:has(table.responsive) { overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
-.card:has(table.responsive)::-webkit-scrollbar { display: none; }
-@media (max-width: 719px) { .card:has(table.responsive) { overflow-x: visible; } }
+/* ===== 0.10.0: Jobs table fits its card (no horizontal scroll) ===== */
+@media (min-width: 720px) {
+  table.jobs-table { table-layout: fixed; width: 100%; }
+  table.jobs-table td { padding-left: 8px; padding-right: 8px; overflow: hidden; }
+  table.jobs-table .name-cell, table.jobs-table .name-btn, table.jobs-table td a { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  table.jobs-table .name-block { display: block; min-width: 0; }
+  table.jobs-table .note { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  table.jobs-table .tag { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: inline-block; }
+  table.jobs-table col.c-date { width: 10%; }
+  table.jobs-table col.c-time { width: 9%; }
+  table.jobs-table col.c-job { width: 25%; }
+  table.jobs-table col.c-client { width: 14%; }
+  table.jobs-table col.c-agreed { width: 11%; }
+  table.jobs-table col.c-balance { width: 10%; }
+  table.jobs-table col.c-status { width: 15%; }
+  table.jobs-table col.c-actions { width: 6%; }
+}
+
+/* ===== 0.10.0: backup & restore ===== */
+.backup-stack { display: grid; gap: 12px; }
+.backup-pair { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 720px) { .backup-pair { grid-template-columns: 1fr 1fr; } }
+.backup-pair label, .backup-stack > label { display: grid; gap: 6px; font-weight: 600; }
+.backup-check { display: flex; gap: 8px; align-items: center; font-weight: 500; }
+.backup-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.backup-reminder { margin-bottom: 16px; }
+.backup-reminder a { font-weight: 700; }

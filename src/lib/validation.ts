@@ -216,13 +216,6 @@ export const contributionInput = z.object({
   contributedOn: dateSchema,
 });
 
-/** CSV import. 80k characters keeps the request under the 100 kb server-action limit. */
-export const importInput = z.object({
-  kind: z.enum(["EXPENSE", "INCOME"]),
-  dateFormat: z.enum(["YMD", "DMY", "MDY"]),
-  csv: z.string().min(1).max(80_000),
-});
-
 /** Profile: name plus optional country and timezone ("" means not set). */
 export const profileInput = z.object({
   name: cleanText(60),
