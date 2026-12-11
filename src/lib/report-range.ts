@@ -139,3 +139,25 @@ export function parseReportQuery(sp: SP): { input: RangeInput; categoryIds: stri
     includeNone,
   };
 }
+
+/** The range as query-string fields, so links (PDF, forms) rebuild exactly the range on screen. */
+export function rangeQuery(range: ReportRange): Record<string, string> {
+  const q: Record<string, string> = { period: range.kind };
+  if (range.kind === "month") q.month = range.startIso.slice(0, 7);
+  if (range.kind === "year") q.year = range.startIso.slice(0, 4);
+  if (range.kind === "custom") {
+    q.from = range.startIso;
+    q.to = range.endIso;
+  }
+  return q;
+}
+
+/** URLSearchParams to the shape parseReportQuery reads (repeated keys such as cat become arrays). */
+export function searchToRecord(sp: URLSearchParams): Record<string, string | string[]> {
+  const out: Record<string, string | string[]> = {};
+  for (const key of Array.from(new Set(sp.keys()))) {
+    const all = sp.getAll(key);
+    out[key] = all.length > 1 ? all : (all[0] ?? "");
+  }
+  return out;
+}
