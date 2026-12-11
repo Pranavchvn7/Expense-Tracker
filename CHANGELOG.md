@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.5
+### Fixed
+- Wide tables (Jobs, Expenses, Income and others) scroll inside their card on desktop, so the header and status badges no longer spill out of it
+
 ## 0.9.4
 ### Changed
 - Import & export is one page. Import from CSV, then Export to CSV: expenses and income for this month or all, plus jobs and clients (freelance accounts).
