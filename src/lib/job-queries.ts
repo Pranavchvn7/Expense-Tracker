@@ -4,6 +4,7 @@ import { requireSession } from "@/lib/session";
 import { monthRange } from "@/lib/queries";
 import { summarize, type JobStatus } from "@/lib/job-math";
 import { dueJobs, sumByJob } from "@/lib/pay-math";
+import type { ReportRange } from "@/lib/report-range";
 
 // Every query: session first, userId in where, explicit select.
 export type JobFilter = "all" | "pending" | "completed" | "cancelled";
@@ -128,12 +129,12 @@ export async function clientOptions() {
 }
 
 /** Money received per job, for a page of jobs (one grouped query, no per-row lookups). */
-export async function paidByJob(jobIds: string[]): Promise<Record<string, number>> {
+export async function paidByJob(jobIds: string[], range?: ReportRange): Promise<Record<string, number>> {
   const { userId } = await requireSession();
   if (jobIds.length === 0) return {};
   const rows = await prisma.income.groupBy({
     by: ["jobId"],
-    where: { userId, jobId: { in: jobIds.slice(0, 500) } },
+    where: { userId, jobId: { in: jobIds.slice(0, 500) }, ...(range ? { receivedOn: { gte: range.start, lt: range.end } } : {}) },
     _sum: { amountMinor: true },
   });
   return sumByJob(rows.map((r) => ({ jobId: r.jobId, minor: r._sum.amountMinor ?? 0 })));
@@ -161,12 +162,12 @@ export async function clientPaidTotal(clientId: string) {
 }
 
 /** Costs per job, for a page of jobs (one grouped query). */
-export async function costsByJob(jobIds: string[]): Promise<Record<string, number>> {
+export async function costsByJob(jobIds: string[], range?: ReportRange): Promise<Record<string, number>> {
   const { userId } = await requireSession();
   if (jobIds.length === 0) return {};
   const rows = await prisma.expense.groupBy({
     by: ["jobId"],
-    where: { userId, jobId: { in: jobIds.slice(0, 500) } },
+    where: { userId, jobId: { in: jobIds.slice(0, 500) }, ...(range ? { spentOn: { gte: range.start, lt: range.end } } : {}) },
     _sum: { amountMinor: true },
   });
   return sumByJob(rows.map((r) => ({ jobId: r.jobId, minor: r._sum.amountMinor ?? 0 })));
