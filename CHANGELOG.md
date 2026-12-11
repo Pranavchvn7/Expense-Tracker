@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.0
+### Added
+- Backup & restore (replaces Import). Make an encrypted backup of all your data with a password, and restore it after an emergency. Restore replaces all current data, asks for confirmation, and lists what was restored per table, or says that nothing was changed if it fails.
+- Monthly backup reminder on the dashboard and on the Backup page (after 30 days, or if you have never made one).
+### Removed
+- CSV import and all CSV exports. Use the PDF reports for income, expenses, clients and jobs.
+### Fixed
+- Jobs table fits its card without horizontal scrolling: narrower columns, names and status badges truncate instead of spilling out.
+
 ## 0.9.5
 ### Fixed
 - Wide tables (Jobs, Expenses, Income and others) scroll inside their card on desktop, so the header and status badges no longer spill out of it

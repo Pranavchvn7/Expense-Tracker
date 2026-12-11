@@ -24,6 +24,7 @@ import { AreaChart } from "@/components/charts/AreaChart";
 import { DailyBars } from "@/components/charts/DailyBars";
 import { Ring } from "@/components/charts/Ring";
 import { CategoryTag } from "@/components/CategoryTag";
+import { BackupReminder } from "@/components/backup/BackupReminder";
 import { colorClass } from "@/lib/category-color";
 import {
   IconArrowDown,
@@ -196,6 +197,8 @@ export default async function DashboardPage({
           </Link>
         </div>
       </div>
+
+      <BackupReminder />
 
       {!prefs.timezoneSet && (
         <p className="notice" role="note">

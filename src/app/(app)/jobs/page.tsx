@@ -193,7 +193,17 @@ export default async function JobsPage({
             <span>{hasFilter ? "Try a different filter." : "Use “Add a job” above, or open another month."}</span>
           </div>
         ) : (
-          <table className="responsive">
+          <table className="responsive jobs-table">
+            <colgroup>
+              <col className="c-date" />
+              <col className="c-time" />
+              <col className="c-job" />
+              <col className="c-client" />
+              <col className="c-agreed" />
+              <col className="c-balance" />
+              <col className="c-status" />
+              <col className="c-actions" />
+            </colgroup>
             <thead>
               <tr>
                 <SortHeader label="Date" column="date" sort={sort} dir={dir} basePath="/jobs" params={sortParams} />
@@ -218,7 +228,7 @@ export default async function JobsPage({
                     <td data-label="Time">{when || <span className="muted">—</span>}</td>
                     <td data-label="Job">
                       <span className="name-block">
-                        <span className="name-cell"><Link className="name-btn" href={`/jobs/${j.id}`}>{j.title}</Link></span>
+                        <span className="name-cell"><Link className="name-btn" href={`/jobs/${j.id}`} title={j.title}>{j.title}</Link></span>
                         {j.location && <span className="muted note">{j.location}</span>}
                       </span>
                     </td>
