@@ -1584,3 +1584,17 @@ table.responsive td .tag, table.responsive td .name-btn { white-space: nowrap; }
 .select-opt.on { font-weight: 700; color: var(--brand); }
 .select-opt.dis { color: var(--muted); cursor: default; }
 @media (prefers-reduced-motion: reduce) { .select-caret { transition: none; } }
+
+/* ===== 0.12.1: an open dropdown sits above the card below it ===== */
+.card:has(.select.open) { position: relative; z-index: 40; }
+
+/* ===== 0.12.1: nav hover motion ===== */
+.nav-link { position: relative; }
+.nav-link::before { content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 0; border-radius: 3px; background: var(--brand); transform: translateY(-50%); transition: height 0.25s ease; }
+.nav-link:hover::before, .nav-link[aria-current="page"]::before { height: 60%; }
+.nav-link .icon { transition: transform 0.25s ease; }
+.nav-link:hover .icon { transform: translateX(2px) scale(1.08); }
+@media (prefers-reduced-motion: reduce) {
+  .nav-link::before, .nav-link .icon { transition: none; }
+  .nav-link:hover .icon { transform: none; }
+}
