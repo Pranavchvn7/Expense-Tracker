@@ -85,9 +85,14 @@ Several forms with the same id can exist on one page (one per row). Narrow with 
 
 Dashboard `dash-freelance` (+ `-top-clients`, `-services`), `fl-received`, `fl-costs`, `fl-profit`, `fl-jobs`, `fl-outstanding`, `fl-due-link`, `fl-jobs-link`, `top-client-row`; Reports `report-freelance` (same inner ids); client report `client-report-summary`, `cr-jobs`, `cr-received`, `cr-balance`, `cr-profit`, `client-report-jobs`, `client-report-job-row`, `client-report-payments`, `client-report-costs`, `client-report-pdf`, link `client-report-link`; job report `job-report-summary`, `jr-agreed`, `jr-received`, `jr-balance`, `jr-profit`, `job-report-payments`, `job-report-costs`, `job-report-pdf`, link `job-report-link`; Reports page picker `report-picker`, `report-picker-clients`, `report-picker-client`, `report-picker-jobs`, `report-picker-job`.
 
-## Import
+## Backup and restore (0.10.0)
 
-`import-kind`, `import-format`, `import-file`, `import-preview`, `import-confirm`, `import-error`, `import-notice`.
+Backup: `backup-card`, `backup-panel`, `backup-create`, `backup-done`, `backup-counts`, `backup-error`, `backup-reminder`.
+Restore: `restore-card`, `restore-panel`, `restore-file`, `restore-confirm`, `restore-run`, `restore-done`, `restore-counts`, `restore-failed`.
+
+## Income report (0.11.0)
+
+`income-report`, `ir-total`, `income-sources`, `report-tab-income`, `report-income-period`, `report-income-show`, `report-income-pdf`, `report-form-income`.
 
 ## Not covered by test ids yet (ask if you need them)
 
@@ -98,7 +103,7 @@ Charts, goal calculators and suggestion cards, report summary cards and "Downloa
 - `client-report-pdf`, `job-report-pdf`, `appbar-search`, `appbar-user`
 
 ## v0.8.3 Clients, jobs, client history
-- `clients-export`, `jobs-export`, `client-sources`, `busiest-months`, `client-history`
+- `client-sources`, `busiest-months`, `client-history`
 
 ## v0.8.4
 - `row-menu` (ellipsis menu on each record row), `nav-toggle`, `upcoming-open`, `top-client-row`, `upcoming-job`
@@ -107,4 +112,4 @@ Charts, goal calculators and suggestion cards, report summary cards and "Downloa
 - `recurring-totals` (Recurring estimated monthly totals), `greeting` (Dashboard heading).
 - Goals: plain cards; contribution removal uses the button text "Remove" (test by role/name, `delete-contribution` still applies).
 - Budgets: "More details" (a `<details>` with the summary text; no test id yet).
-- Import: "Download sample CSV" link (text/role), `import-*` ids unchanged.
+- Import (CSV) was removed in 0.10.0; use the Backup ids above.

@@ -14,6 +14,6 @@ One class per page, plus *components* that appear on many pages (the menu).
 - Importing from `fixtures/` or `tests/` (the arrow only points inward, see `docs/ARCHITECTURE.md`).
 
 ## Suggested files
-`BasePage.ts` (abstract: `page`, `path`, `goto()`), `LoginPage.ts`, `NavComponent.ts`, `DashboardPage.ts`, `ExpensesPage.ts`, `IncomePage.ts`, `BudgetsPage.ts`, `ReportsPage.ts`, `DebtsPage.ts`, `RecurringPage.ts`, `GoalsPage.ts`, `SettingsPage.ts`, `ImportPage.ts`.
+`BasePage.ts` (abstract: `page`, `path`, `goto()`), `LoginPage.ts`, `NavComponent.ts`, `DashboardPage.ts`, `ExpensesPage.ts`, `IncomePage.ts`, `BudgetsPage.ts`, `ReportsPage.ts`, `DebtsPage.ts`, `RecurringPage.ts`, `GoalsPage.ts`, `SettingsPage.ts`, `BackupPage.ts`.
 
 Tip: put locators as `readonly` fields created in the constructor, actions as `async` methods.

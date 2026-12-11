@@ -370,22 +370,24 @@ Your to-do list. Write the tests one by one; tick them off as you go.
 | REP-14 | R | Empty period | Friendly empty state; PDF still works or is disabled by design |
 | REP-15 | R | Manual URL tampering (`?month=abc`, `?from=...`) | Falls back to safe defaults, no server error |
 
-## IMP: CSV import and export (project: `app`)
+## BKP: backup and restore (project: `app`)
+
+CSV import and export were removed in 0.10.0. Income, expenses, clients and jobs are exported as PDF reports; a full encrypted backup is the emergency path.
 
 | ID | Type | Test case | Expected |
 |---|---|---|---|
-| IMP-01 | R | Export "This month CSV" after adding an expense | A file downloads; first line is the header; the new expense is in it |
-| IMP-02 | R | Export "All CSV" | Download works; contains older months too |
-| IMP-03 | R | Descriptions starting with `=`, `+`, `-`, `@` are exported safely | Cell does not start with a formula character (neutralised) |
-| IMP-04 | R | Import page: choose kind (expenses/income) and format | Instructions/example match the choice |
-| IMP-05 | R | Preview a valid CSV (create it in a temp file) | Shows importable count, no errors |
-| IMP-06 | R | Preview a CSV with bad rows | Per-line errors listed; valid rows still counted |
-| IMP-07 | R | Confirm import | Entries appear in Expenses (and clean up afterwards) |
-| IMP-08 | R | Wrong file type / empty file / oversized file | Clear error, nothing imported |
-| IMP-09 | R | Import income | Entries appear in Income |
-| IMP-10 | R | Export or import without a session (`request` without cookies) | Redirect/401, no data |
-| IMP-11 | S | Import page: "Download sample CSV" | Downloads sample-import.csv; importing it previews 5 rows |
-| IMP-12 | S | Import link in the navigation | Shown in the side menu (desktop) and in More (phone) |
+| BKP-01 | R | Backup page: make a backup with a matching password | Download of `expense-tracker-backup-YYYY-MM-DD.etbackup`; summary lists record counts |
+| BKP-02 | R | Backup password shorter than 10 characters, or confirmation differs | Form blocked or clear error; no file |
+| BKP-03 | R | Restore with the correct password and the confirm box ticked | "Restore complete" with per-table counts; data matches the backup |
+| BKP-04 | R | Restore without ticking the confirm box | Restore button cannot submit; nothing changed |
+| BKP-05 | R | Restore with the wrong password | "Restore failed. Nothing was changed." with a generic message |
+| BKP-06 | R | Restore a non-backup file (`.txt` renamed) | "Restore failed" message; nothing changed |
+| BKP-07 | R | Backup reminder: never backed up, or last backup 30+ days ago | Banner on dashboard and Backup page with a link to `/backup` |
+| BKP-08 | R | Backup reminder: backup made today | No banner |
+| BKP-09 | R | Direct request to `/backup` and to the backup/restore actions without login | Redirect/401, no data |
+| BKP-10 | S | Old `/import` link | Redirects to `/backup` |
+| BKP-11 | S | Backup link in the navigation | Shown in the side menu (desktop) and in More (phone) |
+| BKP-12 | S | Reports PDFs (income, client, job, period) follow the selected range | PDF period matches the on-screen range |
 
 ## SET: settings (project: `app`)
 
@@ -447,7 +449,7 @@ Your to-do list. Write the tests one by one; tick them off as you go.
 | SEC-06 | R | Cron endpoint `/api/cron/reminders` without/with wrong secret | 401 both times |
 | SEC-07 | R | `/api/session-check` without cookies | 401 |
 | SEC-08 | R | Stored XSS strings in every text field you used | Always shown as text |
-| SEC-09 | R | Direct request to `/reports/pdf` and `/expenses/export` without login | Redirect/401, no file |
+| SEC-09 | R | Direct request to `/reports/pdf` and `/reports/income/pdf` without login | Redirect/401, no file |
 | SEC-10 | R | Server error pages leak nothing (no stack traces, no SQL/Prisma text) | Generic message with a reference only |
 
 ## MOB: phone layout (project: `mob`)
@@ -506,11 +508,7 @@ Your to-do list. Write the tests one by one; tick them off as you go.
 - UI-13 In every grid record the action buttons share one height and one centre line, desktop and phone
 - UI-14 Dashboard: Balance card is the green hero card; income, spending, balance and savings tiles show their colour accent in light and dark
 
-## CSV-01..04, HIS-01..04 (v0.8.3)
-- CSV-01 Clients Export CSV downloads a file with only your clients; names with commas are quoted
-- CSV-02 Jobs Export CSV includes agreed, received and balance; cancelled jobs show balance 0
-- CSV-03 A second user never sees your clients or jobs in an export
-- CSV-04 Export is rate limited (10 per hour, shared with the expense export)
+## HIS-01..02 (v0.8.3; CSV-01..04 removed in 0.10.0)
 - HIS-01 Where clients come from lists sources with counts; blank sources show Not recorded
 - HIS-02 Busiest months shows at most 3 months from the last 12, most booked first
 - HIS-03 Client History lists jobs newest first with year headings and money received
