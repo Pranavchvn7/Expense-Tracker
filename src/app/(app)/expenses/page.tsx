@@ -18,6 +18,7 @@ import { parsePaging, buildHref } from "@/lib/paging";
 import { getUserToday } from "@/lib/preferences";
 import { COST_LABEL } from "@/lib/pay-math";
 import { IconInbox } from "@/components/icons";
+import { Select } from "@/components/Select";
 
 export default async function ExpensesPage({
   searchParams,
@@ -115,16 +116,16 @@ export default async function ExpensesPage({
             </label>
             <div className="row">
               <label>Category
-                <select name="categoryId" defaultValue={copy?.categoryId ?? ""}>
+                <Select name="categoryId" defaultValue={copy?.categoryId ?? ""}>
                   <option value="">Uncategorised</option>
                   {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                </select>
+                </Select>
               </label>
               <label>Paid with
-              <select name="paymentMethod" defaultValue={copy?.paymentMethod ?? ""}>
+              <Select name="paymentMethod" defaultValue={copy?.paymentMethod ?? ""}>
                 <option value="">Not set</option>
                 {PAYMENT_METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-              </select>
+              </Select>
             </label>
             </div>
             <label>Note (optional)
@@ -171,23 +172,23 @@ export default async function ExpensesPage({
           </span>
         </label>
         <label>Category
-          <select name="categoryId" defaultValue={categoryId ?? ""}>
+          <Select name="categoryId" defaultValue={categoryId ?? ""}>
             <option value="">All</option>
             {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          </Select>
         </label>
         <label>Paid with
-          <select name="pm" defaultValue={paymentMethod ?? ""}>
+          <Select name="pm" defaultValue={paymentMethod ?? ""}>
             <option value="">All</option>
             {PAYMENT_METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-          </select>
+          </Select>
         </label>
         <label>Statement
-          <select name="rec" defaultValue={reconciled ?? ""}>
+          <Select name="rec" defaultValue={reconciled ?? ""}>
             <option value="">All</option>
             <option value="no">Not matched yet</option>
             <option value="yes">Matched</option>
-          </select>
+          </Select>
         </label>
         {keep.sort && <input type="hidden" name="sort" value={keep.sort} />}
         {keep.dir && <input type="hidden" name="dir" value={keep.dir} />}

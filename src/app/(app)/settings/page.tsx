@@ -21,6 +21,7 @@ import { requireSession } from "@/lib/session";
 import { SettingsControls } from "@/components/SettingsControls";
 import { CategoryTag } from "@/components/CategoryTag";
 import { listCategories, listShares } from "@/lib/queries";
+import { Select } from "@/components/Select";
 
 export default async function SettingsPage() {
   const [cats, shares, security, sessions, prefs] = await Promise.all([
@@ -72,10 +73,10 @@ export default async function SettingsPage() {
               </label>
               <div className="row">
                 <label>Country
-                  <select name="country" defaultValue={prefs.country ?? ""}>
+                  <Select name="country" defaultValue={prefs.country ?? ""}>
                     <option value="">Not set</option>
                     {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
-                  </select>
+                  </Select>
                 </label>
                 <TimezoneField zones={zones} defaultValue={prefs.timezoneSet ? prefs.timezone : ""} />
               </div>
@@ -100,11 +101,11 @@ export default async function SettingsPage() {
           <div className="card">
             <ActionForm action={setWorkMode} testId="set-work-mode" submitLabel="Save work type" className="row">
               <label>I work as
-                <select name="mode" defaultValue={prefs.workMode}>
+                <Select name="mode" defaultValue={prefs.workMode}>
                   <option value="SALARIED">Salaried (fixed pay)</option>
                   <option value="FREELANCE">Freelance (clients and jobs)</option>
                   <option value="BOTH">Both salaried and freelance</option>
-                </select>
+                </Select>
               </label>
             </ActionForm>
           </div>
@@ -121,11 +122,11 @@ export default async function SettingsPage() {
         <div className="card">
           <ActionForm action={setCurrency} testId="set-currency" submitLabel="Save currency" className="row">
             <label>Currency
-              <select name="currency" defaultValue={currency}>
+              <Select name="currency" defaultValue={currency}>
                 {CURRENCY_OPTIONS.map((c) => (
                   <option key={c.code} value={c.code}>{`${c.symbol} ${c.code} – ${c.name}`}</option>
                 ))}
-              </select>
+              </Select>
             </label>
           </ActionForm>
         </div>

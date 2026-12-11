@@ -15,6 +15,7 @@ import { getUserPrefs, getUserToday } from "@/lib/preferences";
 import { parsePaging } from "@/lib/paging";
 import { Pager } from "@/components/Pager";
 import { CategoryTag } from "@/components/CategoryTag";
+import { Select } from "@/components/Select";
 
 const FREQ = { WEEKLY: "Every week", MONTHLY: "Every month", YEARLY: "Every year" } as const;
 
@@ -59,20 +60,20 @@ export default async function RecurringPage({
           <ActionForm action={createRule} testId="create-rule" submitLabel="Save recurring item" className="stack recurring-form" resetOnSuccess>
             <div className="row">
               <label>Type
-                <select name="kind" defaultValue="EXPENSE">
+                <Select name="kind" defaultValue="EXPENSE">
                   <option value="EXPENSE">Expense</option>
                   <option value="INCOME">Income</option>
-                </select>
+                </Select>
               </label>
               <label>Amount
                 <input name="amount" inputMode="decimal" pattern="\d{1,9}(\.\d{1,2})?" placeholder="0.00" required />
               </label>
               <label>Repeats
-                <select name="frequency" defaultValue="MONTHLY">
+                <Select name="frequency" defaultValue="MONTHLY">
                   <option value="WEEKLY">Weekly</option>
                   <option value="MONTHLY">Monthly</option>
                   <option value="YEARLY">Yearly</option>
-                </select>
+                </Select>
               </label>
             </div>
             <label>Name (description or income source)
@@ -86,10 +87,10 @@ export default async function RecurringPage({
                 <input name="endDate" type="date" />
               </label>
               <label className="cat-field">Category (expenses only)
-                <select name="categoryId" defaultValue="">
+                <Select name="categoryId" defaultValue="">
                   <option value="">Uncategorised</option>
                   {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                </select>
+                </Select>
               </label>
             </div>
             <label>Note (optional)

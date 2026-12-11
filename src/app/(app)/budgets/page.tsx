@@ -12,6 +12,7 @@ import { getUserToday } from "@/lib/preferences";
 import { monthSchema } from "@/lib/validation";
 import { buildHref } from "@/lib/paging";
 import { IconChevronLeft, IconChevronRight, IconTarget } from "@/components/icons";
+import { Select } from "@/components/Select";
 
 const STATUS_TEXT = { ok: "On track", warn: "Close to limit", over: "Over budget" } as const;
 
@@ -66,10 +67,10 @@ export default async function BudgetsPage({
           <div className="body">
             <ActionForm action={setBudget} testId="set-budget" submitLabel="Save budget" className="row" resetOnSuccess>
               <label>Category
-                <select name="categoryId" required defaultValue="">
+                <Select name="categoryId" required defaultValue="">
                   <option value="" disabled>Choose…</option>
                   {unbudgeted.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                </select>
+                </Select>
               </label>
               <label>Monthly limit
                 <input name="amount" inputMode="decimal" pattern="\d{1,9}(\.\d{1,2})?" placeholder="0.00" required />

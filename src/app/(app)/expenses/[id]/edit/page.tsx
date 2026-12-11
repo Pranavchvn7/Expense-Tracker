@@ -6,6 +6,7 @@ import { getExpense, listCategories } from "@/lib/queries";
 import { uuid } from "@/lib/validation";
 import { PAYMENT_METHODS } from "@/lib/payment-method";
 import { getUserToday } from "@/lib/preferences";
+import { Select } from "@/components/Select";
 
 export default async function EditExpensePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -50,16 +51,16 @@ export default async function EditExpensePage({ params }: { params: Promise<{ id
           <input name="description" maxLength={120} defaultValue={expense.description} required />
         </label>
         <label>Category
-          <select name="categoryId" defaultValue={expense.categoryId ?? ""}>
+          <Select name="categoryId" defaultValue={expense.categoryId ?? ""}>
             <option value="">Uncategorised</option>
             {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          </Select>
         </label>
         <label>Paid with
-          <select name="paymentMethod" defaultValue={expense.paymentMethod ?? ""}>
+          <Select name="paymentMethod" defaultValue={expense.paymentMethod ?? ""}>
             <option value="">Not set</option>
             {PAYMENT_METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-          </select>
+          </Select>
         </label>
         <label>Note (optional)
           <textarea name="note" maxLength={500} rows={2} defaultValue={expense.note ?? ""} />

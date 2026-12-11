@@ -5,6 +5,7 @@ import { updateDebt } from "@/actions/debts";
 import { getDebt } from "@/lib/debt-queries";
 import { getUserToday } from "@/lib/preferences";
 import { uuid } from "@/lib/validation";
+import { Select } from "@/components/Select";
 
 export default async function EditDebtPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -20,10 +21,10 @@ export default async function EditDebtPage({ params }: { params: Promise<{ id: s
         <div className="row">
           <label>Name<input name="name" maxLength={80} defaultValue={debt.name} required /></label>
           <label>Type
-            <select name="kind" defaultValue={debt.kind}>
+            <Select name="kind" defaultValue={debt.kind}>
               <option value="LOAN">Loan</option>
               <option value="CREDIT_CARD">Credit card</option>
-            </select>
+            </Select>
           </label>
         </div>
         <div className="row">

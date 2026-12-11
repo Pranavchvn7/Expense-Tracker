@@ -18,6 +18,7 @@ import { getUserPrefs, getUserToday } from "@/lib/preferences";
 import { buildHref, parsePaging } from "@/lib/paging";
 import { monthSchema, uuid } from "@/lib/validation";
 import { IconChevronLeft, IconChevronRight, IconInbox } from "@/components/icons";
+import { Select } from "@/components/Select";
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const FILTERS: readonly JobFilter[] = ["all", "pending", "completed", "cancelled"];
@@ -162,15 +163,15 @@ export default async function JobsPage({
       >
         <label>Month<input type="month" name="month" defaultValue={month} min="2000-01" max={`${maxYear}-12`} /></label>
         <label>Show
-          <select name="show" defaultValue={filter}>
+          <Select name="show" defaultValue={filter}>
             {FILTERS.map((f) => <option key={f} value={f}>{FILTER_LABEL[f]}</option>)}
-          </select>
+          </Select>
         </label>
         <label>Client
-          <select name="client" defaultValue={clientId ?? ""}>
+          <Select name="client" defaultValue={clientId ?? ""}>
             <option value="">All clients</option>
             {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          </Select>
         </label>
         <label>Search
           <span className="search">
