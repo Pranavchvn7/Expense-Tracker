@@ -1541,3 +1541,9 @@ table.responsive td .tag, table.responsive td .name-btn { white-space: nowrap; }
 /* Agenda: one block per job, facts laid out in a grid */
 .agenda-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .agenda-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px 16px; margin: 0; }
+
+/* ===== 0.9.5: wide tables stay inside their card ===== */
+/* A table wider than its card scrolls inside the card instead of spilling past its edge. */
+.card:has(table.responsive) { overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+.card:has(table.responsive)::-webkit-scrollbar { display: none; }
+@media (max-width: 719px) { .card:has(table.responsive) { overflow-x: visible; } }
