@@ -87,7 +87,7 @@ export default async function ReportsPage({
           />
         )}
         {notice && <p className="notice" role="note">{notice}</p>}
-        {cr && <ClientReportView r={cr} periodLabel={range.label} pdfHref={`/reports/client/${cr.client.id}/pdf?${qs}`} />}
+        {cr && <ClientReportView r={cr} todayIso={today.iso} periodLabel={range.label} pdfHref={`/reports/client/${cr.client.id}/pdf?${qs}`} />}
         {jr && <JobReportView r={jr} />}
         {ir && <IncomeReportView r={ir} periodLabel={range.label} />}
         {id && !cr && !jr && view !== "income" && <div className="card"><div className="empty"><IconInbox /><strong>That report was not found</strong></div></div>}

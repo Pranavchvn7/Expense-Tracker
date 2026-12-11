@@ -5,7 +5,7 @@ import { formatDay, jobBucket, STATUS_LABEL } from "@/lib/job-math";
 import { formatMoney } from "@/lib/money";
 import { COST_LABEL, KIND_LABEL } from "@/lib/pay-math";
 
-export function ClientReportView({ r, periodLabel, pdfHref }: { r: ClientReport; periodLabel: string; pdfHref: string }) {
+export function ClientReportView({ r, todayIso, periodLabel, pdfHref }: { r: ClientReport; todayIso: string; periodLabel: string; pdfHref: string }) {
   const cur = r.currency;
   const t = r.totals;
   return (

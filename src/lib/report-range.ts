@@ -157,7 +157,7 @@ export function searchToRecord(sp: URLSearchParams): Record<string, string | str
   const out: Record<string, string | string[]> = {};
   for (const key of Array.from(new Set(sp.keys()))) {
     const all = sp.getAll(key);
-    out[key] = all.length > 1 ? all : all[0];
+    out[key] = all.length > 1 ? all : (all[0] ?? "");
   }
   return out;
 }
