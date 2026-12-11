@@ -11,6 +11,7 @@ import { formatDay } from "@/lib/job-math";
 import { getUserPrefs, getUserToday } from "@/lib/preferences";
 import { parsePaging } from "@/lib/paging";
 import { IconInbox } from "@/components/icons";
+import { Select } from "@/components/Select";
 
 const SIZES = [4, 8, 12] as const;
 const KIND = { CREDIT_CARD: "Credit card", LOAN: "Loan" } as const;
@@ -65,10 +66,10 @@ export default async function DebtsPage({
                 <input name="name" maxLength={80} placeholder="Car loan, HDFC card…" required />
               </label>
               <label>Type
-                <select name="kind" defaultValue="LOAN">
+                <Select name="kind" defaultValue="LOAN">
                   <option value="LOAN">Loan</option>
                   <option value="CREDIT_CARD">Credit card</option>
-                </select>
+                </Select>
               </label>
             </div>
             <div className="row">

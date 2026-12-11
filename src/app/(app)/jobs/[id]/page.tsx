@@ -13,6 +13,7 @@ import { formatDay, jobBucket, STATUS_LABEL, timeRangeLabel } from "@/lib/job-ma
 import { formatMoney } from "@/lib/money";
 import { getUserPrefs, getUserToday } from "@/lib/preferences";
 import { uuid } from "@/lib/validation";
+import { Select } from "@/components/Select";
 
 export default async function JobDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -123,9 +124,9 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
                 </label>
               </div>
               <label>Payment type
-                <select name="kind" defaultValue={defaultKind}>
+                <Select name="kind" defaultValue={defaultKind}>
                   {PAYMENT_KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
-                </select>
+                </Select>
               </label>
               <label>Note (optional)
                 <input name="note" maxLength={500} placeholder="UPI, cash, bank transfer…" />
@@ -186,9 +187,9 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
               </div>
               <div className="row">
                 <label>Type
-                  <select name="kind" defaultValue="TRAVEL">
+                  <Select name="kind" defaultValue="TRAVEL">
                     {COST_KINDS.map((k) => <option key={k} value={k}>{COST_LABEL[k]}</option>)}
-                  </select>
+                  </Select>
                 </label>
                 <label>Paid to (optional)
                   <input name="payee" maxLength={80} placeholder="Assistant or shop name" />

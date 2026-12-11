@@ -1,0 +1,191 @@
+"use client";
+
+import {
+  Children,
+  isValidElement,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+
+/**
+ * A custom listbox that stands in for <select>. It takes the same <option> children, renders a
+ * hidden input with `name` so forms submit exactly what a native select would, and keeps the
+ * keyboard model of a listbox (arrows, Home, End, Enter, Escape). `onChange` gets an event-like
+ * object with `target.value`, so existing handlers keep working.
+ */
+
+type Opt = { value: string; label: string; disabled: boolean };
+export type SelectChangeEvent = { target: { value: string; name: string } };
+
+function textOf(node: ReactNode): string {
+  if (node === null || node === undefined || typeof node === "boolean") return "";
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  if (isValidElement<{ children?: ReactNode }>(node)) return textOf(node.props.children);
+  return "";
+}
+
+function readOptions(children: ReactNode): Opt[] {
+  const out: Opt[] = [];
+  for (const child of Children.toArray(children)) {
+    if (!isValidElement<{ value?: unknown; disabled?: boolean; children?: ReactNode }>(child)) continue;
+    const p = child.props;
+    const label = textOf(p.children);
+    out.push({ value: p.value === undefined || p.value === null ? label : String(p.value), label, disabled: Boolean(p.disabled) });
+  }
+  return out;
+}
+
+export function Select({
+  name,
+  defaultValue,
+  value,
+  onChange,
+  disabled,
+  required,
+  id,
+  className,
+  children,
+  "aria-label": ariaLabel,
+  "data-testid": testId,
+}: {
+  name?: string;
+  defaultValue?: string | number;
+  value?: string | number;
+  onChange?: (e: SelectChangeEvent) => void;
+  disabled?: boolean;
+  required?: boolean;
+  id?: string;
+  className?: string;
+  children: ReactNode;
+  "aria-label"?: string;
+  "data-testid"?: string;
+}) {
+  const options = readOptions(children);
+  const firstEnabled = options.find((o) => !o.disabled)?.value ?? options[0]?.value ?? "";
+  const [inner, setInner] = useState<string>(defaultValue !== undefined ? String(defaultValue) : firstEnabled);
+  const controlled = value !== undefined;
+  const current = controlled ? String(value) : inner;
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const uid = useId();
+  const selected = options.find((o) => o.value === current);
+  const shown = selected?.label ?? options[0]?.label ?? "";
+
+  // Close on a press outside, and move focus into the list when it opens.
+  useEffect(() => {
+    if (!open) return;
+    function onPress(e: MouseEvent) {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("mousedown", onPress);
+    return () => document.removeEventListener("mousedown", onPress);
+  }, [open]);
+
+  useEffect(() => {
+    if (open) listRef.current?.focus();
+  }, [open]);
+
+  function openList() {
+    if (disabled) return;
+    setActive(Math.max(0, options.findIndex((o) => o.value === current)));
+    setOpen(true);
+  }
+
+  function pick(i: number) {
+    const o = options[i];
+    if (!o || o.disabled) return;
+    if (!controlled) setInner(o.value);
+    onChange?.({ target: { value: o.value, name: name ?? "" } });
+    setOpen(false);
+    btnRef.current?.focus();
+  }
+
+  function step(delta: number) {
+    if (options.length === 0) return;
+    let i = active;
+    for (let n = 0; n < options.length; n++) {
+      i = (i + delta + options.length) % options.length;
+      const o = options[i];
+      if (o && !o.disabled) break;
+    }
+    setActive(i);
+  }
+
+  function onKeyDown(e: KeyboardEvent<HTMLElement>) {
+    if (!open) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openList();
+      }
+      return;
+    }
+    if (e.key === "ArrowDown") { e.preventDefault(); step(1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); step(-1); }
+    else if (e.key === "Home") { e.preventDefault(); setActive(0); }
+    else if (e.key === "End") { e.preventDefault(); setActive(options.length - 1); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(active); }
+    else if (e.key === "Escape") { e.preventDefault(); setOpen(false); btnRef.current?.focus(); }
+    else if (e.key === "Tab") { setOpen(false); }
+  }
+
+  return (
+    <div className={`select${open ? " open" : ""}${className ? ` ${className}` : ""}`} ref={rootRef} data-testid={testId}>
+      {name && <input type="hidden" name={name} value={current} />}
+      <button
+        ref={btnRef}
+        type="button"
+        id={id}
+        className="select-btn"
+        disabled={disabled}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-required={required || undefined}
+        aria-label={ariaLabel}
+        aria-controls={open ? `${uid}-list` : undefined}
+        onClick={() => (open ? setOpen(false) : openList())}
+        onKeyDown={onKeyDown}
+      >
+        <span className="select-value">{shown}</span>
+        <span className="select-caret" aria-hidden="true" />
+      </button>
+      {open && (
+        <ul
+          ref={listRef}
+          id={`${uid}-list`}
+          role="listbox"
+          tabIndex={-1}
+          className="select-list"
+          aria-activedescendant={`${uid}-${active}`}
+          aria-label={ariaLabel}
+          onKeyDown={onKeyDown}
+        >
+          {options.map((o, i) => (
+            <li
+              key={`${o.value}-${i}`}
+              id={`${uid}-${i}`}
+              role="option"
+              aria-selected={o.value === current}
+              aria-disabled={o.disabled || undefined}
+              className={`select-opt${o.value === current ? " on" : ""}${i === active ? " active" : ""}${o.disabled ? " dis" : ""}`}
+              onMouseEnter={() => !o.disabled && setActive(i)}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                pick(i);
+              }}
+            >
+              {o.label}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

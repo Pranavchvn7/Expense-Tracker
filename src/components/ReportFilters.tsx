@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { SoftForm } from "@/components/SoftForm";
 import { IconDownload } from "@/components/icons";
+import { Select } from "@/components/Select";
 
 type Cat = { id: string; name: string };
 
@@ -42,11 +43,11 @@ export function ReportFilters({
       <input type="hidden" name="view" value="period" />
       <div className="row">
         <label>Period
-          <select data-testid="report-period" name="period" value={p} onChange={(e) => setP(e.target.value as typeof p)}>
+          <Select data-testid="report-period" name="period" value={p} onChange={(e) => setP(e.target.value as typeof p)}>
             <option value="month">Month</option>
             <option value="year">Year</option>
             <option value="custom">Custom range</option>
-          </select>
+          </Select>
         </label>
         {p === "month" && (
           <label>Month<input type="month" name="month" defaultValue={month} max={maxMonth} min="2000-01" required /></label>

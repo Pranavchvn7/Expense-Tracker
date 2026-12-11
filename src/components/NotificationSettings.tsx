@@ -6,6 +6,7 @@ import { ActionForm } from "@/components/ActionForm";
 import { sendTestPush, setNotifyPrefs, subscribePush, unsubscribePush } from "@/actions/push";
 import { clearOfflineCaches } from "@/lib/offline-clear";
 import { LAST_WARM_KEY } from "@/lib/offline-clear";
+import { Select } from "@/components/Select";
 
 function keyToBytes(b64: string): Uint8Array<ArrayBuffer> {
   const pad = "=".repeat((4 - (b64.length % 4)) % 4);
@@ -156,24 +157,24 @@ export function NotificationSettings({
       <ActionForm action={setNotifyPrefs} testId="set-notify-prefs" submitLabel="Save alert choices" className="stack">
         <div className="row">
           <label>Budget alerts (80% used, and over budget)
-            <select name="budget" defaultValue={notifyBudget ? "1" : "0"}>
+            <Select name="budget" defaultValue={notifyBudget ? "1" : "0"}>
               <option value="1">On</option>
               <option value="0">Off</option>
-            </select>
+            </Select>
           </label>
           <label>Renewal reminders (2 days before)
-            <select name="renewals" defaultValue={notifyRenewals ? "1" : "0"}>
+            <Select name="renewals" defaultValue={notifyRenewals ? "1" : "0"}>
               <option value="1">On</option>
               <option value="0">Off</option>
-            </select>
+            </Select>
           </label>
         </div>
         {showJobs && (
           <label>Job reminders (the day before, about 09:00)
-            <select name="jobs" defaultValue={notifyJobs ? "1" : "0"} data-testid="notify-jobs">
+            <Select name="jobs" defaultValue={notifyJobs ? "1" : "0"} data-testid="notify-jobs">
               <option value="1">On</option>
               <option value="0">Off</option>
-            </select>
+            </Select>
           </label>
         )}
       </ActionForm>

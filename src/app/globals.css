@@ -1569,3 +1569,32 @@ table.responsive td .tag, table.responsive td .name-btn { white-space: nowrap; }
 .backup-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .backup-reminder { margin-bottom: 16px; }
 .backup-reminder a { font-weight: 700; }
+
+/* ===== 0.12.0: custom listbox (replaces native select) ===== */
+.select { position: relative; min-width: 0; }
+.select-btn { width: 100%; min-height: var(--control-h); display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.select-btn:focus-visible, .select-list:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.select-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.select-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.select-caret { width: 0; height: 0; flex: none; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid var(--muted); transition: transform 0.2s ease; }
+.select.open .select-caret { transform: rotate(180deg); }
+.select-list { position: absolute; z-index: 60; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none; max-height: 280px; overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-hover); outline: none; }
+.select-opt { padding: 9px 10px; border-radius: 10px; cursor: pointer; color: var(--text); overflow-wrap: anywhere; }
+.select-opt.active { background: var(--raised); }
+.select-opt.on { font-weight: 700; color: var(--brand); }
+.select-opt.dis { color: var(--muted); cursor: default; }
+@media (prefers-reduced-motion: reduce) { .select-caret { transition: none; } }
+
+/* ===== 0.12.1: an open dropdown sits above the card below it ===== */
+.card:has(.select.open) { position: relative; z-index: 40; }
+
+/* ===== 0.12.1: nav hover motion ===== */
+.nav-link { position: relative; }
+.nav-link::before { content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 0; border-radius: 3px; background: var(--brand); transform: translateY(-50%); transition: height 0.25s ease; }
+.nav-link:hover::before, .nav-link[aria-current="page"]::before { height: 60%; }
+.nav-link .icon { transition: transform 0.25s ease; }
+.nav-link:hover .icon { transform: translateX(2px) scale(1.08); }
+@media (prefers-reduced-motion: reduce) {
+  .nav-link::before, .nav-link .icon { transition: none; }
+  .nav-link:hover .icon { transform: none; }
+}

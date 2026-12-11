@@ -1,4 +1,5 @@
 import { IconDownload } from "@/components/icons";
+import { Select } from "@/components/Select";
 
 type Option = { id: string; label: string };
 
@@ -23,12 +24,12 @@ export function ReportEntityForm({
       <input type="hidden" name="view" value={view} />
       <label>
         {label}
-        <select name={view} defaultValue={selectedId ?? ""} required data-testid={`report-${view}-select`}>
+        <Select name={view} defaultValue={selectedId ?? ""} required data-testid={`report-${view}-select`}>
           <option value="" disabled>{options.length === 0 ? `No ${view}s yet` : `Choose a ${view}…`}</option>
           {options.map((o) => (
             <option key={o.id} value={o.id}>{o.label}</option>
           ))}
-        </select>
+        </Select>
       </label>
       <div className="actions">
         <button className="btn" type="submit" data-testid={`report-${view}-show`}>Show report</button>

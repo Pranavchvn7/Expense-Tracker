@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { JOB_STATUSES, STATUS_LABEL, type JobStatus } from "@/lib/job-math";
+import { Select } from "@/components/Select";
 
 type Defaults = {
   clientId?: string;
@@ -35,15 +36,15 @@ export function JobFields({
       ) : null}
       <div className="row">
         <label>Client
-          <select name="clientId" defaultValue={d.clientId ?? ""} required>
+          <Select name="clientId" defaultValue={d.clientId ?? ""} required>
             <option value="" disabled>Choose a client</option>
             {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          </Select>
         </label>
         <label>Status
-          <select name="status" defaultValue={d.status ?? "BOOKED"}>
+          <Select name="status" defaultValue={d.status ?? "BOOKED"}>
             {JOB_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
-          </select>
+          </Select>
         </label>
       </div>
       <div className="row">

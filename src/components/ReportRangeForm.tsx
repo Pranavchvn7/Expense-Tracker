@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { IconDownload } from "@/components/icons";
+import { Select } from "@/components/Select";
 
 type Option = { id: string; label: string };
 
@@ -43,21 +44,21 @@ export function ReportRangeForm({
       {options && label && (
         <label>
           {label}
-          <select name="client" defaultValue={selectedId ?? ""} required data-testid="report-client-select">
+          <Select name="client" defaultValue={selectedId ?? ""} required data-testid="report-client-select">
             <option value="" disabled>{options.length === 0 ? "No clients yet" : "Choose a client…"}</option>
             {options.map((o) => (
               <option key={o.id} value={o.id}>{o.label}</option>
             ))}
-          </select>
+          </Select>
         </label>
       )}
       <div className="row">
         <label>Period
-          <select name="period" value={p} onChange={(e) => setP(e.target.value as typeof p)} data-testid={`report-${view}-period`}>
+          <Select name="period" value={p} onChange={(e) => setP(e.target.value as typeof p)} data-testid={`report-${view}-period`}>
             <option value="month">Month</option>
             <option value="year">Year</option>
             <option value="custom">Custom range</option>
-          </select>
+          </Select>
         </label>
         {p === "month" && (
           <label>Month<input type="month" name="month" defaultValue={month} max={maxMonth} min="2000-01" required /></label>
