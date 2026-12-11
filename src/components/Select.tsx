@@ -113,7 +113,8 @@ export function Select({
     let i = active;
     for (let n = 0; n < options.length; n++) {
       i = (i + delta + options.length) % options.length;
-      if (!options[i].disabled) break;
+      const o = options[i];
+      if (o && !o.disabled) break;
     }
     setActive(i);
   }
