@@ -38,3 +38,7 @@ export const BACKUP_REMINDER_DAYS = 30;
 export function totalRecords(counts: Counts): number {
   return TABLE_KEYS.reduce((n, k) => n + counts[k], 0);
 }
+
+/** Password length limits, shared by the server check and the form fields. */
+export const PASSWORD_MIN = 10;
+export const PASSWORD_MAX = 200;
