@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { buildHref } from "@/lib/paging";
+import { Select } from "@/components/Select";
 
 /** Rows-per-page dropdown. Changing it goes back to page 1 with the new size. */
 export function PerPageSelect({
@@ -26,7 +27,7 @@ export function PerPageSelect({
   return (
     <label className="per-page">
       <span className="muted">Rows</span>
-      <select
+      <Select
         aria-label="Rows per page"
         value={perPage}
         onChange={(e) => {
@@ -41,7 +42,7 @@ export function PerPageSelect({
         {options.map((o) => (
           <option key={o} value={o}>{o}</option>
         ))}
-      </select>
+      </Select>
     </label>
   );
 }

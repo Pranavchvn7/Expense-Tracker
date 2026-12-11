@@ -16,6 +16,7 @@ import { getUserPrefs } from "@/lib/preferences";
 import { buildHref, parsePaging } from "@/lib/paging";
 import { IconInbox } from "@/components/icons";
 import { SourceSlider } from "@/components/cards/SourceSlider";
+import { Select } from "@/components/Select";
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const STATUSES: readonly ClientStatus[] = ["active", "archived", "all"];
@@ -114,11 +115,11 @@ export default async function ClientsPage({
           </span>
         </label>
         <label>Show
-          <select name="status" defaultValue={status}>
+          <Select name="status" defaultValue={status}>
             <option value="active">Active</option>
             <option value="archived">Archived</option>
             <option value="all">All</option>
-          </select>
+          </Select>
         </label>
         {keep.sort && <input type="hidden" name="sort" value={keep.sort} />}
         {keep.dir && <input type="hidden" name="dir" value={keep.dir} />}

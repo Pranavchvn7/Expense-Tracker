@@ -5,6 +5,7 @@ import { updateRule } from "@/actions/recurring";
 import { getRule } from "@/lib/recurring-queries";
 import { listCategories } from "@/lib/queries";
 import { uuid } from "@/lib/validation";
+import { Select } from "@/components/Select";
 
 export default async function EditRulePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -41,10 +42,10 @@ export default async function EditRulePage({ params }: { params: Promise<{ id: s
         </label>
         {rule.kind === "EXPENSE" && (
           <label>Category
-            <select name="categoryId" defaultValue={rule.categoryId ?? ""}>
+            <Select name="categoryId" defaultValue={rule.categoryId ?? ""}>
               <option value="">Uncategorised</option>
               {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
+            </Select>
           </label>
         )}
         <label>Note (optional)
