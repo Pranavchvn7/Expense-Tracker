@@ -8,7 +8,8 @@ import { PaidWithCarousel, type PaidWithItem } from "@/components/PaidWithCarous
 import { CategoryTag } from "@/components/CategoryTag";
 import { Pager } from "@/components/Pager";
 import { getReport, listReportExpenses } from "@/lib/report-queries";
-import { parseReportQuery, resolveRange } from "@/lib/report-range";
+import { parseReportQuery, rangeQuery, resolveRange } from "@/lib/report-range";
+import { incomeReport } from "@/lib/income-report";
 import { paymentLabel } from "@/lib/payment-method";
 import { formatMoney, monthLabel } from "@/lib/money";
 import { getUserPrefs, getUserToday } from "@/lib/preferences";
@@ -18,6 +19,8 @@ import { ReportTabs } from "@/components/ReportTabs";
 import { ReportEntityForm } from "@/components/ReportEntityForm";
 import { ClientReportView } from "@/components/reports/ClientReportView";
 import { JobReportView } from "@/components/reports/JobReportView";
+import { IncomeReportView } from "@/components/reports/IncomeReportView";
+import { ReportRangeForm } from "@/components/ReportRangeForm";
 import { uuid } from "@/lib/validation";
 import { FreelanceSummary } from "@/components/FreelanceSummary";
 import { parsePaging } from "@/lib/paging";
@@ -34,34 +37,60 @@ export default async function ReportsPage({
   const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const freelance = prefs.workMode !== "SALARIED";
   const requested = first(sp.view);
-  const view: "period" | "client" | "job" = freelance && (requested === "client" || requested === "job") ? requested : "period";
+  const view: "period" | "client" | "job" | "income" = requested === "income" ? "income" : freelance && (requested === "client" || requested === "job") ? requested : "period";
 
   if (view !== "period") {
     const pickedId = uuid.safeParse(first(view === "client" ? sp.client : sp.job));
     const id = pickedId.success ? pickedId.data : null;
-    const [picked, cr, jr] = await Promise.all([
+    const { input } = parseReportQuery(sp);
+    const { range, notice } = resolveRange(input, today.iso);
+    const lastShown = range.endIso > today.iso ? today.iso : range.endIso;
+    const [picked, cr, jr, ir] = await Promise.all([
       reportPicker(),
-      id && view === "client" ? clientReport(id) : Promise.resolve(null),
+      id && view === "client" ? clientReport(id, range) : Promise.resolve(null),
       id && view === "job" ? jobReport(id) : Promise.resolve(null),
+      view === "income" ? incomeReport(range) : Promise.resolve(null),
     ]);
-    const options =
-      view === "client"
-        ? picked.clients.map((c) => ({ id: c.id, label: c.archived ? `${c.name} (archived)` : c.name }))
-        : picked.jobs.map((j) => ({ id: j.id, label: `${j.title} · ${j.client.name} · ${formatDay(j.eventDate)}` }));
-    const pdfHref = id ? (view === "client" ? `/reports/client/${id}/pdf` : `/reports/job/${id}/pdf`) : undefined;
+    const qs = new URLSearchParams(rangeQuery(range)).toString();
+    const title = view === "client" ? "Client report" : view === "job" ? "Job report" : "Income report";
     return (
       <>
         <div className="page-head">
           <div>
             <h1>Reports</h1>
-            <p>{view === "client" ? "Client report" : "Job report"}</p>
+            <p>{title}</p>
           </div>
         </div>
-        <ReportTabs view={view} />
-        <ReportEntityForm view={view} options={options} selectedId={id ?? undefined} pdfHref={pdfHref} />
-        {cr && <ClientReportView r={cr} todayIso={today.iso} />}
+        <ReportTabs view={view} freelance={freelance} />
+        {view === "job" ? (
+          <ReportEntityForm
+            view="job"
+            options={picked.jobs.map((j) => ({ id: j.id, label: `${j.title} · ${j.client.name} · ${formatDay(j.eventDate)}` }))}
+            selectedId={id ?? undefined}
+            pdfHref={id ? `/reports/job/${id}/pdf` : undefined}
+          />
+        ) : (
+          <ReportRangeForm
+            key={`${view}|${range.kind}|${range.startIso}|${range.endIso}|${id ?? ""}`}
+            view={view}
+            label={view === "client" ? "Client" : undefined}
+            options={view === "client" ? picked.clients.map((c) => ({ id: c.id, label: c.archived ? `${c.name} (archived)` : c.name })) : undefined}
+            selectedId={id ?? undefined}
+            period={range.kind}
+            month={range.startIso.slice(0, 7)}
+            year={range.startIso.slice(0, 4)}
+            from={range.startIso}
+            to={lastShown}
+            maxMonth={today.month}
+            maxDate={today.iso}
+            pdfHref={view === "income" ? `/reports/income/pdf?${qs}` : id ? `/reports/client/${id}/pdf?${qs}` : undefined}
+          />
+        )}
+        {notice && <p className="notice" role="note">{notice}</p>}
+        {cr && <ClientReportView r={cr} periodLabel={range.label} pdfHref={`/reports/client/${cr.client.id}/pdf?${qs}`} />}
         {jr && <JobReportView r={jr} />}
-        {id && !cr && !jr && <div className="card"><div className="empty"><IconInbox /><strong>That report was not found</strong></div></div>}
+        {ir && <IncomeReportView r={ir} periodLabel={range.label} />}
+        {id && !cr && !jr && view !== "income" && <div className="card"><div className="empty"><IconInbox /><strong>That report was not found</strong></div></div>}
       </>
     );
   }
@@ -112,7 +141,7 @@ export default async function ReportsPage({
         </div>
       </div>
 
-      {freelance && <ReportTabs view="period" />}
+      <ReportTabs view="period" freelance={freelance} />
       <ReportFilters
         pdfHref={`/reports/pdf?${pdf.toString()}`}
         key={`${range.kind}|${range.startIso}|${range.endIso}|${cats.join(",")}`}
