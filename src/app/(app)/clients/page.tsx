@@ -15,6 +15,7 @@ import { countBy } from "@/lib/freelance-math";
 import { getUserPrefs } from "@/lib/preferences";
 import { buildHref, parsePaging } from "@/lib/paging";
 import { IconInbox } from "@/components/icons";
+import { SourceSlider } from "@/components/cards/SourceSlider";
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const STATUSES: readonly ClientStatus[] = ["active", "archived", "all"];
@@ -68,15 +69,19 @@ export default async function ClientsPage({
         <MonthNav label={monthLabel(today.month)} inert />
       </div>
 
-      {sources.length > 0 && (
-        <CollapsibleCard title="Where clients come from" testId="client-sources">
-          <ul className="src-list">
-            {sources.map((s) => (
-              <li key={s.label}><span>{s.label}</span><span className="num">{s.count}</span></li>
-            ))}
-          </ul>
-        </CollapsibleCard>
-      )}
+      <div className="grid stats section" data-testid="client-summary">
+        <div className="card stat">
+          <span className="label">Total clients</span>
+          <span className="value" data-testid="client-total">{counts.active + counts.archived}</span>
+          <span className="hint">{counts.active} active{counts.archived > 0 ? ` · ${counts.archived} archived` : ""}</span>
+        </div>
+        <div className="card stat">
+          <span className="label">With active jobs</span>
+          <span className="value" data-testid="client-active-jobs">{counts.withActiveJobs}</span>
+          <span className="hint">Enquiry or booked</span>
+        </div>
+        <SourceSlider items={sources} />
+      </div>
 
       <details className="add" open={openAdd || (counts.active + counts.archived === 0)}>
         <summary>Add a client</summary>
@@ -146,7 +151,7 @@ export default async function ClientsPage({
                 <tr key={c.id} id={`client-${c.id}`} data-testid="client-row">
                   <td data-label="Name">
                     <span className="name-cell">
-                      <Link className="nm" href={`/clients/${c.id}`}>{c.name}</Link>
+                      <Link className="name-btn" href={`/clients/${c.id}`}>{c.name}</Link>
                       {c.archived && <span className="tag">Archived</span>}
                     </span>
                   </td>

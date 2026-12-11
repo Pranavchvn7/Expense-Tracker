@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.2
+### Changed
+- Clients: three cards at the top (total clients, clients with active jobs, and where clients come from as a horizontal slider with an icon per source). The old sources list is removed.
+- Client names in the list, job names in Jobs and the Calendar agenda are buttons, not underlined links
+- Calendar: days with jobs are coloured by their most urgent job (upcoming, completed or overdue). The agenda shows each job as a block with time, client, city and venue.
+- Scrollers (debt and goal contributions) keep scrolling, with no visible bar
+
 ## 0.9.1
 ### Changed
 - Reports: three tabs at the top (Period report, Client report, Job report). Each opens its own form.

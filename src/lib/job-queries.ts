@@ -200,7 +200,7 @@ export async function calendarJobs(fromIso: string, toIso: string) {
       endTime: true,
       status: true,
       location: true,
-      client: { select: { id: true, name: true } },
+      client: { select: { id: true, name: true, city: true } },
     },
   });
 }
