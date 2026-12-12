@@ -9,6 +9,11 @@
 - Dashboard: new entrance animation. Sections rise in one after another, the cash-flow lines draw in, the daily bars grow up, and the donut turns in. Older dashboard-only animations are removed. Reduced-motion settings turn all of it off.
 - Page loading: navigating between pages shows a thin progress bar and a "Loading your data…" line while the data arrives.
 
+### Changed (dashboard and side menu, round 4)
+- By category shows only the donut, centred. Hover a slice to see its amount.
+- Services is a slider, one service per slide. Each slide lists that service's jobs in the period (date, title, client, status), with the agreed total.
+- Side menu: the Main menu and Manage groups are accordions. The highlight of the current page slides to its new place instead of jumping, and the labels fade as the sidebar collapses and expands.
+
 ### Changed (dashboard, round 3)
 - By category: the table is replaced by a donut beside the bars (the donut's legend gives each category's amount and share).
 - Dashboard animations: day bars grow in calendar order, the donut's slices sweep in one after another, progress bars fill, over-budget bars and tags pulse, and the figures count up.

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { FreelanceSummary as Summary } from "@/lib/freelance-queries";
 import { formatMoney } from "@/lib/money";
 import { CountUp } from "@/components/CountUp";
+import { Slider } from "@/components/Slider";
 
 /**
  * Freelance numbers for a period: used on the Dashboard and on Reports.
@@ -68,16 +69,39 @@ export function FreelanceSummary({
           </div>
         )}
       </div>
-      {s.services.length > 0 && (
-        <div className="card panel" data-testid={`${testId}-services`}>
-          <div className="card-head"><h2>Services</h2></div>
-          <table className="responsive">
-            <tbody>
-              {s.services.map((c) => (
-                <tr key={c.label}><td>{c.label}</td><td className="num">{c.count} job{c.count === 1 ? "" : "s"}</td></tr>
-              ))}
-            </tbody>
-          </table>
+      {s.serviceDetails.length > 0 && (
+        <div className="card panel record-card" data-testid={`${testId}-services`}>
+          <div className="card-head"><h2>Services</h2><span className="muted sub">{periodLabel}</span></div>
+          <Slider label="service" autoplay>
+            {s.serviceDetails.map((sv) => (
+              <div key={sv.label} className="slide svc-slide" data-testid="service-slide">
+                <div className="svc-top">
+                  <span className="svc-name">{sv.label}</span>
+                  <span className="tag">{sv.count} job{sv.count === 1 ? "" : "s"}</span>
+                </div>
+                <span className="muted sub">{formatMoney(sv.agreedMinor, cur)} agreed</span>
+                <ul className="svc-jobs">
+                  {sv.jobs.map((j) => {
+                    const d = new Date(`${j.date}T00:00:00Z`);
+                    return (
+                      <li key={j.id} className="svc-job">
+                        <span className="svc-date" aria-hidden="true">
+                          <strong>{d.toLocaleDateString("en-GB", { day: "numeric", timeZone: "UTC" })}</strong>
+                          <span>{d.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" })}</span>
+                        </span>
+                        <span className="svc-main">
+                          <span className="nm-plain">{j.title}</span>
+                          <span className="sub">{j.client}</span>
+                        </span>
+                        <span className="tag">{j.status === "COMPLETED" ? "Done" : j.status === "CANCELLED" ? "Cancelled" : j.status === "BOOKED" ? "Booked" : "Enquiry"}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {sv.count > sv.jobs.length && <span className="muted sub">+{sv.count - sv.jobs.length} more in this period</span>}
+              </div>
+            ))}
+          </Slider>
         </div>
       )}
     </div>
