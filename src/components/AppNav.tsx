@@ -44,6 +44,14 @@ const freelanceItems = [
   { href: "/calendar", label: "Calendar", icon: <IconCalendar /> },
 ];
 
+function Chevron() {
+  return (
+    <svg className="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
 export function AppNav({
   collapsed,
   name,
@@ -100,6 +108,36 @@ export function AppNav({
     }
   }
 
+  // Accordion groups, open by default. A collapsed sidebar always shows every link.
+  const [openMain, setOpenMain] = useState(true);
+  const [openManage, setOpenManage] = useState(true);
+  const navRef = useRef<HTMLElement>(null);
+  const indRef = useRef<HTMLSpanElement>(null);
+  // One highlight bar slides to the current page, instead of each link changing its own background.
+  useEffect(() => {
+    const nav = navRef.current;
+    const ind = indRef.current;
+    if (!nav || !ind) return undefined;
+    const place = () => {
+      const cur = nav.querySelector<HTMLElement>('.nav-link[aria-current="page"]');
+      if (!cur || cur.closest('.nav-group[data-open="false"]')) {
+        ind.dataset.on = "false";
+        return;
+      }
+      ind.style.transform = `translateY(${cur.offsetTop}px)`;
+      ind.style.height = `${cur.offsetHeight}px`;
+      ind.dataset.on = "true";
+    };
+    place();
+    // Groups and the sidebar width animate, so measure again once they settle.
+    const settle = window.setTimeout(place, 380);
+    window.addEventListener("resize", place);
+    return () => {
+      window.clearTimeout(settle);
+      window.removeEventListener("resize", place);
+    };
+  }, [pathname, openMain, openManage, isCollapsed]);
+
   return (
     <>
       <aside className={isCollapsed ? "sidebar is-collapsed" : "sidebar"} aria-label="Main">
@@ -111,21 +149,36 @@ export function AppNav({
             <IconPanel />
           </button>
         </div>
-        <nav className="side-nav" aria-label="Pages">
-          <p className="nav-label">Main menu</p>
-          {main.map((i) => (
-            <Link key={i.href} href={i.href} className="nav-link" title={i.label} data-testid={`side-nav-${i.href.slice(1)}`} aria-current={active(i.href) ? "page" : undefined}>
-              {i.icon}
-              <span className="nav-text">{i.label}</span>
-            </Link>
-          ))}
-          <p className="nav-label">Manage</p>
-          {manage.map((i) => (
-            <Link key={i.href} href={i.href} className="nav-link" title={i.label} data-testid={`side-nav-${i.href.slice(1)}`} aria-current={active(i.href) ? "page" : undefined}>
-              {i.icon}
-              <span className="nav-text">{i.label}</span>
-            </Link>
-          ))}
+        <nav className="side-nav" aria-label="Pages" ref={navRef}>
+          <span className="nav-indicator" aria-hidden="true" ref={indRef} data-on="false" />
+          <div className="nav-group" data-open={isCollapsed || openMain ? "true" : "false"}>
+            <button type="button" className="nav-label nav-group-toggle" aria-expanded={isCollapsed || openMain} aria-controls="nav-group-main" onClick={() => setOpenMain((o) => !o)}>
+              Main menu
+              <Chevron />
+            </button>
+            <div className="nav-group-body" id="nav-group-main">
+              {main.map((i) => (
+                <Link key={i.href} href={i.href} className="nav-link" title={i.label} data-testid={`side-nav-${i.href.slice(1)}`} aria-current={active(i.href) ? "page" : undefined}>
+                  {i.icon}
+                  <span className="nav-text">{i.label}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div className="nav-group" data-open={isCollapsed || openManage ? "true" : "false"}>
+            <button type="button" className="nav-label nav-group-toggle" aria-expanded={isCollapsed || openManage} aria-controls="nav-group-manage" onClick={() => setOpenManage((o) => !o)}>
+              Manage
+              <Chevron />
+            </button>
+            <div className="nav-group-body" id="nav-group-manage">
+              {manage.map((i) => (
+                <Link key={i.href} href={i.href} className="nav-link" title={i.label} data-testid={`side-nav-${i.href.slice(1)}`} aria-current={active(i.href) ? "page" : undefined}>
+                  {i.icon}
+                  <span className="nav-text">{i.label}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
         </nav>
         <div className="side-foot">
           <div className="who">

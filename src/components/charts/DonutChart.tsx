@@ -11,7 +11,7 @@ type Item = { label: string; value: number; color: number };
  * Server-rendered SVG donut. A category keeps the colour stored on it, so the same colour
  * appears on its tags everywhere. Small categories beyond the top seven fold into grey "Other".
  */
-export function DonutChart({ items, currency }: { items: Item[]; currency: string }) {
+export function DonutChart({ items, currency, legend = true }: { items: Item[]; currency: string; legend?: boolean }) {
   const sorted = items.filter((i) => i.value > 0).sort((a, b) => b.value - a.value);
   const data: { label: string; value: number; cls: string }[] =
     sorted.length <= 8
@@ -46,15 +46,17 @@ export function DonutChart({ items, currency }: { items: Item[]; currency: strin
         <text className="centre-num" x="50" y="50">{data.length}</text>
         <text className="centre-sub" x="50" y="62">{data.length === 1 ? "category" : "categories"}</text>
       </svg>
-      <ul className="rows cols-legend limit5 hide-scroll">
-        {data.map((d, i) => (
-          <li key={d.label} className={`d${i + 1}`}>
-            <span className="main"><i className={`dot ${d.cls}`} /><span className="nm">{d.label}</span></span>
-            <span className="r amt">{formatMoney(d.value, currency)}</span>
-            <span className="r muted">{Math.round((d.value / total) * 100)}%</span>
-          </li>
-        ))}
-      </ul>
+      {legend && (
+        <ul className="rows cols-legend limit5 hide-scroll">
+          {data.map((d, i) => (
+            <li key={d.label} className={`d${i + 1}`}>
+              <span className="main"><i className={`dot ${d.cls}`} /><span className="nm">{d.label}</span></span>
+              <span className="r amt">{formatMoney(d.value, currency)}</span>
+              <span className="r muted">{Math.round((d.value / total) * 100)}%</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

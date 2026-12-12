@@ -18,7 +18,20 @@ export async function freelanceSummary(range: { start: Date; end: Date }) {
   const costWhere = { userId, currency, jobId: { not: null }, spentOn: { gte: range.start, lt: range.end } };
 
   const [jobs, received, costs, byJob] = await Promise.all([
-    prisma.job.findMany({ where: jobWhere, take: 2000, select: { status: true, clientId: true, serviceType: true } }),
+    prisma.job.findMany({
+      where: jobWhere,
+      take: 2000,
+      select: {
+        id: true,
+        title: true,
+        eventDate: true,
+        status: true,
+        clientId: true,
+        serviceType: true,
+        agreedAmountMinor: true,
+        client: { select: { name: true } },
+      },
+    }),
     prisma.income.aggregate({ where: incomeWhere, _sum: { amountMinor: true }, _count: { _all: true } }),
     prisma.expense.aggregate({ where: costWhere, _sum: { amountMinor: true }, _count: { _all: true } }),
     prisma.income.groupBy({ by: ["jobId"], where: incomeWhere, orderBy: { jobId: "asc" }, _sum: { amountMinor: true }, take: 2000 }),
@@ -43,6 +56,32 @@ export async function freelanceSummary(range: { start: Date; end: Date }) {
   const counted = jobs.filter((j) => j.status !== "CANCELLED");
   const receivedMinor = received._sum.amountMinor ?? 0;
   const costsMinor = costs._sum.amountMinor ?? 0;
+
+  // Services with the jobs behind them: the five most common, each with its four soonest jobs.
+  const byService = new Map<string, typeof counted>();
+  for (const j of counted) {
+    const k = j.serviceType?.trim();
+    if (k) byService.set(k, [...(byService.get(k) ?? []), j]);
+  }
+  const serviceDetails = [...byService.entries()]
+    .map(([label, list]) => {
+      const sorted = [...list].sort((a, b) => a.eventDate.getTime() - b.eventDate.getTime());
+      return {
+        label,
+        count: list.length,
+        agreedMinor: list.reduce((n, j) => n + j.agreedAmountMinor, 0),
+        jobs: sorted.slice(0, 4).map((j) => ({
+          id: j.id,
+          title: j.title,
+          date: j.eventDate.toISOString().slice(0, 10),
+          status: j.status,
+          client: j.client.name,
+        })),
+      };
+    })
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+    .slice(0, 5);
+
   return {
     currency,
     jobsCompleted: jobs.filter((j) => j.status === "COMPLETED").length,
@@ -56,6 +95,7 @@ export async function freelanceSummary(range: { start: Date; end: Date }) {
     profitMinor: receivedMinor - costsMinor,
     topClients: topN(mergeById(ranked), 5),
     services: countBy(counted.map((j) => j.serviceType), 5),
+    serviceDetails,
   };
 }
 export type FreelanceSummary = Awaited<ReturnType<typeof freelanceSummary>>;

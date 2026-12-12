@@ -1701,3 +1701,44 @@ table.responsive td .tag, table.responsive td .name-btn { white-space: nowrap; }
 .d29 { --d: 29; }
 .d30 { --d: 30; }
 .d31 { --d: 31; }
+
+/* Side nav: accordion groups, a highlight that slides to the current page, labels that fade in and out with the sidebar. */
+.side-nav { position: relative; }
+.nav-group { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.nav-group[data-open="false"] { grid-template-rows: 0fr; }
+.nav-group-body { min-height: 0; overflow: hidden; display: grid; gap: 2px; align-content: start; padding: 2px; transition: visibility 0.35s; }
+.nav-group[data-open="false"] .nav-group-body { visibility: hidden; }
+.nav-group-toggle { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin: 14px 12px 6px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); cursor: pointer; border-radius: 8px; transition: opacity 0.2s ease, height 0.35s ease, margin 0.35s ease; }
+.nav-group-toggle:hover { color: var(--text); }
+.nav-group-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.chev { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s ease; }
+.nav-group[data-open="false"] .chev { transform: rotate(-90deg); }
+.nav-indicator { position: absolute; left: 0; right: 0; top: 0; height: 0; border-radius: 12px; background: var(--nav-on); pointer-events: none; opacity: 0; z-index: 0; transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), height 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s ease; }
+.nav-indicator[data-on="true"] { opacity: 1; }
+.nav-link { position: relative; z-index: 1; }
+.nav-indicator[data-on="true"] ~ .nav-group .nav-link[aria-current="page"],
+.nav-indicator[data-on="true"] ~ .nav-group .nav-link[aria-current="page"]:hover { background: transparent; }
+.nav-text { display: inline-block; max-width: 200px; overflow: hidden; transition: opacity 0.25s ease, max-width 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.sidebar.is-collapsed .nav-text { opacity: 0; max-width: 0; }
+.sidebar .brand-text { display: inline-block; max-width: 200px; overflow: hidden; white-space: nowrap; transition: opacity 0.25s ease, max-width 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.sidebar.is-collapsed .brand-text { opacity: 0; max-width: 0; }
+.sidebar.is-collapsed .nav-group-toggle { opacity: 0; pointer-events: none; height: 0; margin-top: 0; margin-bottom: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .nav-group, .nav-group-body, .nav-group-toggle, .nav-indicator, .nav-text, .brand-text, .chev { transition: none; }
+}
+
+/* Services: one service per slide, with its jobs listed in tiles. */
+.svc-slide { display: grid; gap: 10px; min-height: 220px; align-content: start; }
+.svc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.svc-name { font-size: 1.1rem; font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.svc-jobs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.svc-job { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 14px; background: var(--bg); }
+.svc-date { display: grid; justify-items: center; min-width: 48px; padding: 6px 8px; border-radius: 12px; background: var(--brand-soft); line-height: 1.1; }
+.svc-date strong { font-size: 1.1rem; }
+.svc-date span { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.svc-main { display: grid; gap: 2px; min-width: 0; }
+.svc-main .nm-plain { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* By category on the dashboard: the donut alone, centred and large. */
+.cat-donut-only { display: flex; justify-content: center; padding: 8px 0; }
+.cat-donut-only .donut { width: min(300px, 80vw); height: auto; }
