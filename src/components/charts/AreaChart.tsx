@@ -56,10 +56,11 @@ export function AreaChart({
           <text className="axis-text" x={PAD.left - 8} y={y(t) + 3} textAnchor="end">{formatCompact(t, currency)}</text>
         </g>
       ))}
-      <path d={area(incPts)} fill="url(#grad-income)" />
-      <path d={area(spPts)} fill="url(#grad-spend)" />
-      <path className="line-income" d={monotonePath(incPts)} fill="none" strokeWidth="2.5" strokeLinecap="round" />
-      <path className="line-spend" d={monotonePath(spPts)} fill="none" strokeWidth="2.5" strokeLinecap="round" />
+      <path className="area-fill" d={area(incPts)} fill="url(#grad-income)" />
+      <path className="area-fill" d={area(spPts)} fill="url(#grad-spend)" />
+      {/* pathLength=1 lets the CSS draw-in animate the line from nothing to full length. */}
+      <path className="line-income" pathLength={1} d={monotonePath(incPts)} fill="none" strokeWidth="2.5" strokeLinecap="round" />
+      <path className="line-spend" pathLength={1} d={monotonePath(spPts)} fill="none" strokeWidth="2.5" strokeLinecap="round" />
       {months.map((m, i) => {
         const inc = income[i] ?? 0;
         const sp = spent[i] ?? 0;

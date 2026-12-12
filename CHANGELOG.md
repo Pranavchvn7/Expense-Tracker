@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+### Changed
+- Dashboard: the "Top clients" card is gone (the Services table stays under the freelance tiles).
+- Dashboard: "Upcoming jobs" only appears when the month on screen has upcoming jobs.
+- Dashboard: "By category" is one full-width card, with the chart on the left and the category table (expenses, amount, share) on the right. The separate "Category detail" card is gone on the dashboard only; Reports keep theirs.
+- Dashboard: savings goals, budgets and "Paid with" are sliders on desktop that move on their own every few seconds and loop back to the start. They pause while the pointer is over them. Touch screens still swipe as before. Every goal is shown, not just the first twelve.
+- Dashboard: new entrance animation. Sections rise in one after another, the cash-flow lines draw in, the daily bars grow up, and the donut turns in. Older dashboard-only animations are removed. Reduced-motion settings turn all of it off.
+- Page loading: navigating between pages shows a thin progress bar and a "Loading your data…" line while the data arrives.
+
 ## 0.10.0
 ### Added
 - Backup & restore (replaces Import). Make an encrypted backup of all your data with a password, and restore it after an emergency. Restore replaces all current data, asks for confirmation, and lists what was restored per table, or says that nothing was changed if it fails.
