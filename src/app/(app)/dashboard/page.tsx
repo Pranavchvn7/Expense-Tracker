@@ -4,7 +4,9 @@ import { listBudgets, monthRange, monthTotalsByCategory } from "@/lib/queries";
 import { getDashboardData, getLifetimeCounts, getMonthHighlights, listRecentExpenses } from "@/lib/finance-queries";
 import { paymentLabel } from "@/lib/payment-method";
 import { CardHead } from "@/components/cards/CardHead";
-import { TopExpensesCard } from "@/components/cards/ListCards";
+import { LargestExpenses } from "@/components/LargestExpenses";
+import { CountUp } from "@/components/CountUp";
+import { CategoryBars } from "@/components/charts/CategoryBars";
 import { listGoals } from "@/lib/goal-queries";
 import { monthlyNeeded, percent } from "@/lib/goal-math";
 import { formatMoney, monthLabel } from "@/lib/money";
@@ -19,7 +21,6 @@ import { clashingIds } from "@/lib/cal-math";
 import { timeRangeLabel } from "@/lib/job-math";
 import { monthSchema } from "@/lib/validation";
 import { compareSpending, momText } from "@/lib/mom-math";
-import { DonutChart } from "@/components/charts/DonutChart";
 import { AreaChart } from "@/components/charts/AreaChart";
 import { DailyBars } from "@/components/charts/DailyBars";
 import { Ring } from "@/components/charts/Ring";
@@ -112,25 +113,32 @@ export default async function DashboardPage({
         <h2>Upcoming jobs</h2>
         <Link className="btn soft small" href="/calendar" data-testid="upcoming-calendar">Calendar</Link>
       </div>
-      <Slider label="upcoming job">
+      <Slider label="upcoming job" autoplay>
         {upcomingInMonth.map((j) => {
           const d = new Date(`${j.eventDate.toISOString().slice(0, 10)}T00:00:00Z`);
           const time = timeRangeLabel(j.startTime, j.endTime);
           return (
-            <div key={j.id} className="slide" data-testid="upcoming-job">
-              <div className="job-row">
+            <div key={j.id} className="slide up-slide" data-testid="upcoming-job">
+              <div className="up-top">
                 <span className="date-tile" aria-hidden="true">
                   <strong>{d.toLocaleDateString("en-GB", { day: "numeric", timeZone: "UTC" })}</strong>
                   <span>{d.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" })}</span>
                 </span>
                 <span className="job-main">
                   <span className="nm-plain">{j.title}</span>
-                  <span className="sub">{j.client.name}{time ? ` · ${time}` : ""}</span>
+                  <span className="sub">{j.client.name}</span>
                 </span>
-                <span className="job-side">
-                  {upcomingClash.has(j.id) && <span className="tag st-overdue">Clash</span>}
-                  <Link className="btn soft small" href={`/jobs/${j.id}`} data-testid="upcoming-open">Open</Link>
-                </span>
+                {upcomingClash.has(j.id) && <span className="tag st-overdue">Clash</span>}
+              </div>
+              <dl className="up-facts">
+                <div><dt>Time</dt><dd>{time || "Not set"}</dd></div>
+                <div><dt>Service</dt><dd>{j.serviceType || "Not set"}</dd></div>
+                <div><dt>Agreed</dt><dd>{j.agreedAmountMinor > 0 ? formatMoney(j.agreedAmountMinor, j.currency) : "Not agreed"}</dd></div>
+                <div><dt>Where</dt><dd>{j.location || "Not set"}</dd></div>
+              </dl>
+              <div className="up-foot">
+                <span className="tag">{j.status === "BOOKED" ? "Booked" : "Enquiry"}</span>
+                <Link className="btn soft small" href={`/jobs/${j.id}`} data-testid="upcoming-open">Open</Link>
               </div>
             </div>
           );
@@ -233,12 +241,12 @@ export default async function DashboardPage({
       <div className="grid stats section">
         <div className="card stat income">
           <span className="label"><span className="pill-icon income"><IconArrowDown /></span>{mode === "FREELANCE" ? "Money in" : "Income"}</span>
-          <span className="value">{formatMoney(data.incomeMinor, currency)}</span>
+          <span className="value"><CountUp text={formatMoney(data.incomeMinor, currency)} /></span>
           <span className="hint">{mode === "FREELANCE" ? "Client payments and other income" : "Money received"}</span>
         </div>
         <div className="card stat spend">
           <span className="label"><span className="pill-icon spend"><IconArrowUp /></span>Spent</span>
-          <span className="value">{formatMoney(data.spentMinor, currency)}</span>
+          <span className="value"><CountUp text={formatMoney(data.spentMinor, currency)} /></span>
           <span className="hint" data-testid="spent-hint">
             {data.expenseCount} expense{data.expenseCount === 1 ? "" : "s"}
             {momLine ? <><br /><span data-testid="mom-line">{momLine}</span></> : null}
@@ -246,13 +254,13 @@ export default async function DashboardPage({
         </div>
         <div className={`card stat hero ${net >= 0 ? "pos" : "neg"}`}>
           <span className="label"><span className="pill-icon net"><IconScale /></span>Balance</span>
-          <span className="value">{formatMoney(net, currency)}</span>
+          <span className="value"><CountUp text={formatMoney(net, currency)} /></span>
           <span className="hint">Income minus spending</span>
         </div>
         <div className="card stat with-ring">
           <div className="stat-text">
             <span className="label">Savings rate</span>
-            <span className="value">{rate === null ? "–" : `${rate}%`}</span>
+            <span className="value"><CountUp text={rate === null ? "–" : `${rate}%`} /></span>
             <span className="hint">{rate === null ? "Add income to see this" : "Of income kept"}</span>
           </div>
           <Ring percent={rate ?? 0} tone={rate !== null && rate < 0 ? "neg" : "pos"} label={rate === null ? "No savings rate yet" : `Savings rate ${rate}%`} />
@@ -299,13 +307,15 @@ export default async function DashboardPage({
               {data.categories.length === 0 ? (
                 <p className="muted">No expenses this month.</p>
               ) : (
-                <DonutChart items={data.categories} currency={currency} split />
+                <CategoryBars items={data.categories} currency={currency} />
               )}
             </div>
           </div>
 
           <div className="grid two section equal">
-            <TopExpensesCard rows={highlights.top} currency={currency} />
+            <div className="card panel" data-testid="largest-card">
+              <LargestExpenses rows={highlights.top} currency={currency} />
+            </div>
             <div className="card panel" data-testid="paid-with-card">
               <CardHead title="Paid with" />
               {paidWith.length === 0 ? (
@@ -330,7 +340,7 @@ export default async function DashboardPage({
                         <span className={g.pct >= 100 ? "tag done" : "tag"}>{g.pct >= 100 ? "Reached" : `${g.pct}%`}</span>
                       </div>
                       <div className="budget-figure">
-                        <strong>{g.savedText}</strong>
+                        <strong><CountUp text={g.savedText} /></strong>
                         <span className="muted">of {g.targetText} · {g.pct}%</span>
                       </div>
                       {/* <progress> instead of a styled div: the CSP forbids inline style attributes. */}
@@ -374,7 +384,7 @@ export default async function DashboardPage({
                           <span className={over ? "tag status over" : "tag status ok"}>{over ? "Over" : "On track"}</span>
                         </div>
                         <div className="budget-figure">
-                          <strong>{formatMoney(used, b.currency)}</strong>
+                          <strong><CountUp text={formatMoney(used, b.currency)} /></strong>
                           <span className="muted">of {formatMoney(b.amountMinor, b.currency)} · {pct}%</span>
                         </div>
                         {/* <progress> instead of a styled div: the CSP forbids inline style attributes. */}

@@ -224,7 +224,19 @@ export async function upcomingJobs(todayIso: string, limit = 5) {
     where: { userId, eventDate: { gte: dayDate(todayIso) }, status: { in: ["ENQUIRY", "BOOKED"] } },
     orderBy: [{ eventDate: "asc" }, { startTime: { sort: "asc", nulls: "last" } }, { id: "asc" }],
     take: limit,
-    select: { id: true, title: true, eventDate: true, startTime: true, endTime: true, status: true, client: { select: { name: true } } },
+    select: {
+      id: true,
+      title: true,
+      eventDate: true,
+      startTime: true,
+      endTime: true,
+      status: true,
+      serviceType: true,
+      location: true,
+      agreedAmountMinor: true,
+      currency: true,
+      client: { select: { name: true } },
+    },
   });
 }
 
