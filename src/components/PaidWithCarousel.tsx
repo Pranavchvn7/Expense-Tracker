@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Slider } from "@/components/Slider";
+import { CountUp } from "@/components/CountUp";
 
 export type PaidWithItem = {
   method: string | null;
@@ -40,7 +41,7 @@ export function PaidWithCarousel({ items }: { items: PaidWithItem[] }) {
             <span className="pw-icon">{(x.method && ICONS[x.method]) || OTHER_ICON}</span>
             <div className="pw-text">
               <strong>{x.label}</strong>
-              <span className="pw-amount">{x.valueText}</span>
+              <span className="pw-amount"><CountUp text={x.valueText} /></span>
               <span className="muted sub">
                 {x.count} expense{x.count === 1 ? "" : "s"}
               </span>

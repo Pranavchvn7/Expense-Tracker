@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { FreelanceSummary as Summary } from "@/lib/freelance-queries";
 import { formatMoney } from "@/lib/money";
+import { CountUp } from "@/components/CountUp";
 
 /**
  * Freelance numbers for a period: used on the Dashboard and on Reports.
@@ -29,28 +30,28 @@ export function FreelanceSummary({
       <div className="grid stats">
         <div className="card stat income">
           <span className="label">Received from clients</span>
-          <span className="value" data-testid="fl-received">{formatMoney(s.receivedMinor, cur)}</span>
+          <span className="value" data-testid="fl-received"><CountUp text={formatMoney(s.receivedMinor, cur)} /></span>
           <span>
             <span className="hint">{costShare}% went on job costs · {s.paymentCount} payment{s.paymentCount === 1 ? "" : "s"}</span>
           </span>
         </div>
         <div className="card stat spend">
           <span className="label">Job costs</span>
-          <span className="value" data-testid="fl-costs">{formatMoney(s.costsMinor, cur)}</span>
+          <span className="value" data-testid="fl-costs"><CountUp text={formatMoney(s.costsMinor, cur)} /></span>
           <span>
             <span className="hint">{s.costCount} cost{s.costCount === 1 ? "" : "s"} on your jobs</span>
           </span>
         </div>
         <div className={`card stat ${s.profitMinor >= 0 ? "pos" : "neg"}`}>
           <span className="label">Profit</span>
-          <span className="value" data-testid="fl-profit">{formatMoney(s.profitMinor, cur)}</span>
+          <span className="value" data-testid="fl-profit"><CountUp text={formatMoney(s.profitMinor, cur)} /></span>
           <span>
             <span className="hint">Received minus costs</span>
           </span>
         </div>
         <div className="card stat">
           <span className="label">Jobs</span>
-          <span className="value" data-testid="fl-jobs">{s.jobsCompleted} done</span>
+          <span className="value" data-testid="fl-jobs"><CountUp text={`${s.jobsCompleted} done`} /></span>
           <span>
             <span className="hint">{s.jobsPending} booked or pending · {s.clientsHandled} client{s.clientsHandled === 1 ? "" : "s"}</span>
           </span>
@@ -58,7 +59,7 @@ export function FreelanceSummary({
         {showOwed && outstanding && (
           <div className="card stat">
             <span className="label">Still owed to you</span>
-            <span className="value" data-testid="fl-outstanding">{formatMoney(outstanding.totalMinor, cur)}</span>
+            <span className="value" data-testid="fl-outstanding"><CountUp text={formatMoney(outstanding.totalMinor, cur)} /></span>
             <span>
               <span className="hint">
                 <Link href="/jobs/due" data-testid="fl-due-link">{outstanding.count} job{outstanding.count === 1 ? "" : "s"} with a balance</Link>

@@ -1530,12 +1530,31 @@ table.responsive td .tag, table.responsive td .name-btn { white-space: nowrap; }
 }
 
 /* By category on the dashboard: the chart on the left, the table on the right. */
-.donut-split { display: grid; grid-template-columns: minmax(180px, 230px) minmax(0, 1fr); gap: 28px; align-items: center; }
-.donut-split .donut { width: 100%; height: auto; max-width: 230px; }
+.cat-split { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+.cat-bars { min-width: 0; }
+.hbars { width: 100%; height: auto; display: block; overflow: visible; }
+.hbar-label { fill: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; }
+.hbar-amt { fill: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; font-family: inherit; }
+.hbar-track { fill: var(--line); opacity: 0.45; }
+.hbar { fill: var(--cc, var(--brand)); transform-box: fill-box; transform-origin: 0 50%; animation: hbar-grow 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both; }
+.hbar:hover { opacity: 0.85; }
+@keyframes hbar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .cat-table { min-width: 0; }
+/* Largest expenses and Paid with share one height, so the two cards line up. */
+.rank-slide, .pw-slide { min-height: 200px; align-content: center; }
+.rank-head { display: flex; align-items: center; gap: 10px; }
+.rank-name { font-size: 1.05rem; font-weight: 600; }
+/* Upcoming jobs: a richer slide with the job's facts laid out in a small grid. */
+.up-slide { display: grid; gap: 12px; }
+.up-top { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.up-top .job-main { min-width: 0; flex: 1; }
+.up-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 0; }
+.up-facts > div { display: grid; gap: 2px; min-width: 0; }
+.up-facts dt { color: var(--muted); font-size: 0.8rem; }
+.up-facts dd { margin: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.up-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 @media (max-width: 720px) {
-  .donut-split { grid-template-columns: 1fr; justify-items: center; }
-  .donut-split .donut { width: 190px; }
+  .cat-split { grid-template-columns: 1fr; }
   .cat-table { width: 100%; }
 }
 

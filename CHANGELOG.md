@@ -9,6 +9,12 @@
 - Dashboard: new entrance animation. Sections rise in one after another, the cash-flow lines draw in, the daily bars grow up, and the donut turns in. Older dashboard-only animations are removed. Reduced-motion settings turn all of it off.
 - Page loading: navigating between pages shows a thin progress bar and a "Loading your data…" line while the data arrives.
 
+### Changed (dashboard, round 2)
+- Upcoming jobs slides show the time, service, agreed amount and location, with the status and an Open button. On desktop it moves on its own when there is more than one job.
+- By category is a horizontal bar chart across most of the card, with the table of expenses, amount and share beside it.
+- Largest expenses is a slider of the five biggest, one at a time, moving on its own on desktop. Paid with is the same size card.
+- Figures on the dashboard count up from zero when the page loads (stats, freelance tiles, goal and budget amounts, payment amounts, largest expenses). Reduced motion turns this off.
+
 ## 0.10.0
 ### Added
 - Backup & restore (replaces Import). Make an encrypted backup of all your data with a password, and restore it after an emergency. Restore replaces all current data, asks for confirmation, and lists what was restored per table, or says that nothing was changed if it fails.
