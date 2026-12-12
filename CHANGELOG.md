@@ -9,6 +9,11 @@
 - Dashboard: new entrance animation. Sections rise in one after another, the cash-flow lines draw in, the daily bars grow up, and the donut turns in. Older dashboard-only animations are removed. Reduced-motion settings turn all of it off.
 - Page loading: navigating between pages shows a thin progress bar and a "Loading your data…" line while the data arrives.
 
+### Changed (dashboard, round 3)
+- By category: the table is replaced by a donut beside the bars (the donut's legend gives each category's amount and share).
+- Dashboard animations: day bars grow in calendar order, the donut's slices sweep in one after another, progress bars fill, over-budget bars and tags pulse, and the figures count up.
+- Animations play as each section scrolls into view, instead of all at once on load. Reduced motion shows everything at once.
+
 ### Changed (dashboard, round 2)
 - Upcoming jobs slides show the time, service, agreed amount and location, with the status and an Open button. On desktop it moves on its own when there is more than one job.
 - By category is a horizontal bar chart across most of the card, with the table of expenses, amount and share beside it.

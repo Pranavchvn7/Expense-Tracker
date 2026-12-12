@@ -1511,7 +1511,13 @@ table.responsive td .tag, table.responsive td .name-btn { white-space: nowrap; }
 @keyframes line-draw { to { stroke-dashoffset: 0; } }
 @keyframes area-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes bar-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-@keyframes donut-in { from { opacity: 0; transform: rotate(-140deg) scale(0.85); } to { opacity: 1; transform: none; } }
+@keyframes slice-sweep { from { opacity: 0; transform: rotate(-80deg); } to { opacity: 1; transform: none; } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes progress-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes over-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--spend) 55%, transparent); }
+  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--spend) 0%, transparent); }
+}
 .dash > * { animation: dash-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .dash > :nth-child(2) { animation-delay: 0.05s; }
 .dash > :nth-child(3) { animation-delay: 0.1s; }
@@ -1519,13 +1525,29 @@ table.responsive td .tag, table.responsive td .name-btn { white-space: nowrap; }
 .dash > :nth-child(5) { animation-delay: 0.2s; }
 .dash > :nth-child(6) { animation-delay: 0.25s; }
 .dash > :nth-child(n + 7) { animation-delay: 0.3s; }
-.dash .areachart .line-income, .dash .areachart .line-spend { stroke-dasharray: 1; stroke-dashoffset: 1; animation: line-draw 1.4s ease-out 0.35s forwards; }
+.dash .areachart .line-income, .dash .areachart .line-spend { stroke-dasharray: 1; stroke-dashoffset: 1; animation: line-draw 1.4s ease-out 0.35s both; }
 .dash .areachart .area-fill { animation: area-in 0.9s ease 0.5s both; }
 .dash .areachart .dot-income, .dash .areachart .dot-spend { animation: area-in 0.4s ease 1.2s both; }
-.dash .barchart .bar-day, .dash .barchart .bar-peak { transform-box: fill-box; transform-origin: 50% 100%; animation: bar-grow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both; }
-.dash .donut { animation: donut-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both; }
+/* Calendar-order reveal: each day's bar grows after the one before it (--d is set by the d1..d31 classes). */
+.dash .barchart .bar-day, .dash .barchart .bar-peak { transform-box: fill-box; transform-origin: 50% 100%; animation: bar-grow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--d, 0) * 35ms + 250ms) both; }
+/* Donut: slices sweep in one after another. */
+.dash .donut .slice { transform-box: view-box; transform-origin: 50px 50px; animation: slice-sweep 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--d, 0) * 110ms + 200ms) both; }
+/* Legend rows pop in after the slices. */
+.dash .donut-wrap .rows li { animation: pop-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--d, 0) * 80ms + 500ms) both; }
+/* Progress bars fill from the left (Chromium and Firefox pseudo-elements). */
+.dash progress::-webkit-progress-value { transform-origin: 0 50%; animation: progress-fill 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s both; }
+.dash progress::-moz-progress-bar { transform-origin: 0 50%; animation: progress-fill 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s both; }
+/* Over budget: the bar and its tag pulse so it stands out. */
+.budget-slide progress.over { animation: over-pulse 1.6s ease-in-out infinite; border-radius: 999px; }
+.budget-slide .tag.status.over { animation: over-pulse 1.6s ease-in-out infinite; }
+/* Scroll reveal: sections (and the animations inside them) wait until they are on screen. */
+.dash[data-armed] > :not(.in-view), .dash[data-armed] > :not(.in-view) * { animation-play-state: paused; }
+.dash[data-armed] > :not(.in-view) progress::-webkit-progress-value { animation-play-state: paused; }
+.dash[data-armed] > :not(.in-view) progress::-moz-progress-bar { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .dash > *, .dash .areachart .area-fill, .dash .areachart .dot-income, .dash .areachart .dot-spend, .dash .barchart .bar-day, .dash .barchart .bar-peak, .dash .donut { animation: none; }
+  .dash > *, .dash .areachart .area-fill, .dash .areachart .dot-income, .dash .areachart .dot-spend, .dash .barchart .bar-day, .dash .barchart .bar-peak, .dash .donut .slice, .dash .donut-wrap .rows li, .budget-slide progress.over, .budget-slide .tag.status.over, .hbar { animation: none; }
+.dash progress::-webkit-progress-value { animation: none; }
+.dash progress::-moz-progress-bar { animation: none; }
   .dash .areachart .line-income, .dash .areachart .line-spend { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
 }
 
@@ -1536,7 +1558,7 @@ table.responsive td .tag, table.responsive td .name-btn { white-space: nowrap; }
 .hbar-label { fill: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; }
 .hbar-amt { fill: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; font-family: inherit; }
 .hbar-track { fill: var(--line); opacity: 0.45; }
-.hbar { fill: var(--cc, var(--brand)); transform-box: fill-box; transform-origin: 0 50%; animation: hbar-grow 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both; }
+.hbar { fill: var(--cc, var(--brand)); transform-box: fill-box; transform-origin: 0 50%; animation: hbar-grow 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--d, 0) * 90ms + 200ms) both; }
 .hbar:hover { opacity: 0.85; }
 @keyframes hbar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .cat-table { min-width: 0; }
@@ -1646,3 +1668,36 @@ table.responsive td .tag, table.responsive td .name-btn { white-space: nowrap; }
   .source-reveal { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .source-list { transition: none; } }
+
+/* Stagger index for chart elements (day bars, category bars, donut slices, legend rows). */
+.d1 { --d: 1; }
+.d2 { --d: 2; }
+.d3 { --d: 3; }
+.d4 { --d: 4; }
+.d5 { --d: 5; }
+.d6 { --d: 6; }
+.d7 { --d: 7; }
+.d8 { --d: 8; }
+.d9 { --d: 9; }
+.d10 { --d: 10; }
+.d11 { --d: 11; }
+.d12 { --d: 12; }
+.d13 { --d: 13; }
+.d14 { --d: 14; }
+.d15 { --d: 15; }
+.d16 { --d: 16; }
+.d17 { --d: 17; }
+.d18 { --d: 18; }
+.d19 { --d: 19; }
+.d20 { --d: 20; }
+.d21 { --d: 21; }
+.d22 { --d: 22; }
+.d23 { --d: 23; }
+.d24 { --d: 24; }
+.d25 { --d: 25; }
+.d26 { --d: 26; }
+.d27 { --d: 27; }
+.d28 { --d: 28; }
+.d29 { --d: 29; }
+.d30 { --d: 30; }
+.d31 { --d: 31; }
