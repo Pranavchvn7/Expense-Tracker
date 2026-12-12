@@ -4,7 +4,7 @@ import { listBudgets, monthRange, monthTotalsByCategory } from "@/lib/queries";
 import { getDashboardData, getLifetimeCounts, getMonthHighlights, listRecentExpenses } from "@/lib/finance-queries";
 import { paymentLabel } from "@/lib/payment-method";
 import { CardHead } from "@/components/cards/CardHead";
-import { CategoryDetailCard, TopExpensesCard } from "@/components/cards/ListCards";
+import { TopExpensesCard } from "@/components/cards/ListCards";
 import { listGoals } from "@/lib/goal-queries";
 import { monthlyNeeded, percent } from "@/lib/goal-math";
 import { formatMoney, monthLabel } from "@/lib/money";
@@ -60,7 +60,8 @@ export default async function DashboardPage({
     getDashboardData(month),
     listBudgets(),
     monthTotalsByCategory(month),
-    listGoals(12),
+    // Every goal, not just the first few: the slider loops through them all.
+    listGoals(200),
     listRecentExpenses(month, 1, EXPENSES_SHOWN),
     getMonthHighlights(month),
     getLifetimeCounts(),
@@ -103,43 +104,38 @@ export default async function DashboardPage({
   const showStarter = steps.some((s) => !s.done);
   const empty = data.expenseCount === 0 && data.incomeMinor === 0;
 
-  const upcomingCard = fl ? (
+  // Only the jobs in the month on screen. With none, the whole card is left out.
+  const upcomingInMonth = upcoming.filter((j) => j.eventDate.toISOString().slice(0, 7) === month);
+  const upcomingCard = fl && upcomingInMonth.length > 0 ? (
     <div className="card section record-card" data-testid="upcoming-jobs">
       <div className="card-head">
         <h2>Upcoming jobs</h2>
         <Link className="btn soft small" href="/calendar" data-testid="upcoming-calendar">Calendar</Link>
       </div>
-      {upcoming.length === 0 ? (
-        <div className="empty compact">
-          <span className="muted">No upcoming jobs yet.</span>
-          <Link className="btn small" href="/jobs?add=1">Add a job</Link>
-        </div>
-      ) : (
-        <Slider label="upcoming job">
-          {upcoming.map((j) => {
-            const d = new Date(`${j.eventDate.toISOString().slice(0, 10)}T00:00:00Z`);
-            const time = timeRangeLabel(j.startTime, j.endTime);
-            return (
-              <div key={j.id} className="slide" data-testid="upcoming-job">
-                <div className="job-row">
-                  <span className="date-tile" aria-hidden="true">
-                    <strong>{d.toLocaleDateString("en-GB", { day: "numeric", timeZone: "UTC" })}</strong>
-                    <span>{d.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" })}</span>
-                  </span>
-                  <span className="job-main">
-                    <span className="nm-plain">{j.title}</span>
-                    <span className="sub">{j.client.name}{time ? ` · ${time}` : ""}</span>
-                  </span>
-                  <span className="job-side">
-                    {upcomingClash.has(j.id) && <span className="tag st-overdue">Clash</span>}
-                    <Link className="btn soft small" href={`/jobs/${j.id}`} data-testid="upcoming-open">Open</Link>
-                  </span>
-                </div>
+      <Slider label="upcoming job">
+        {upcomingInMonth.map((j) => {
+          const d = new Date(`${j.eventDate.toISOString().slice(0, 10)}T00:00:00Z`);
+          const time = timeRangeLabel(j.startTime, j.endTime);
+          return (
+            <div key={j.id} className="slide" data-testid="upcoming-job">
+              <div className="job-row">
+                <span className="date-tile" aria-hidden="true">
+                  <strong>{d.toLocaleDateString("en-GB", { day: "numeric", timeZone: "UTC" })}</strong>
+                  <span>{d.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" })}</span>
+                </span>
+                <span className="job-main">
+                  <span className="nm-plain">{j.title}</span>
+                  <span className="sub">{j.client.name}{time ? ` · ${time}` : ""}</span>
+                </span>
+                <span className="job-side">
+                  {upcomingClash.has(j.id) && <span className="tag st-overdue">Clash</span>}
+                  <Link className="btn soft small" href={`/jobs/${j.id}`} data-testid="upcoming-open">Open</Link>
+                </span>
               </div>
-            );
-          })}
-        </Slider>
-      )}
+            </div>
+          );
+        })}
+      </Slider>
     </div>
   ) : null;
   const freelanceBlock = fl ? (
@@ -297,26 +293,15 @@ export default async function DashboardPage({
             </div>
           </div>
 
-          <div className="grid two section equal">
-            <div className="card panel">
-              <CardHead title="By category" />
-              <div className="card-body">
-                {data.categories.length === 0 ? (
-                  <p className="muted">No expenses this month.</p>
-                ) : (
-                  <DonutChart items={data.categories} currency={currency} />
-                )}
-              </div>
+          <div className="card panel section" data-testid="by-category">
+            <CardHead title="By category" />
+            <div className="card-body">
+              {data.categories.length === 0 ? (
+                <p className="muted">No expenses this month.</p>
+              ) : (
+                <DonutChart items={data.categories} currency={currency} split />
+              )}
             </div>
-            {data.categories.length > 0 ? (
-              <CategoryDetailCard
-                categories={data.categories.map((c) => ({ label: c.label, color: c.color, value: c.value, count: c.count })).sort((x, y) => y.value - x.value)}
-                spentMinor={data.spentMinor}
-                currency={currency}
-              />
-            ) : (
-              <div className="card panel"><CardHead title="Category detail" /><p className="muted">No expenses this month.</p></div>
-            )}
           </div>
 
           <div className="grid two section equal">
@@ -337,7 +322,7 @@ export default async function DashboardPage({
                 <Link className="btn soft small" href="/goals">Manage <IconArrowRight /></Link>
               </CardHead>
               {goalSlides.length > 0 ? (
-                <Slider label="savings goal">
+                <Slider label="savings goal" autoplay>
                   {goalSlides.map((g) => (
                     <div key={g.id} className="slide goal-slide" data-testid="goal-slide">
                       <div className="row between">
@@ -376,7 +361,7 @@ export default async function DashboardPage({
                   <Link className="btn small" href="/budgets?add=1">Set a budget</Link>
                 </div>
               ) : (
-                <Slider label="budget">
+                <Slider label="budget" autoplay>
                   {shownBudgets.map((b) => {
                     const used = spent.get(`${b.category.id}|${b.currency}`) ?? 0;
                     const over = used > b.amountMinor;

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { Slider } from "@/components/Slider";
 
 export type PaidWithItem = {
   method: string | null;
@@ -27,52 +28,29 @@ const ICONS: Record<string, ReactNode> = {
 const OTHER_ICON = svg(<><circle cx="6" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="18" cy="12" r="1.6" /></>);
 
 /**
- * Paid with, one payment method at a time. The share ring, icon and amount animate each time
- * the slide changes (the stage re-mounts with a new key). Arrows and dots move between methods.
+ * Paid with: every payment method this month in one horizontal slider. On desktop it moves
+ * on its own and loops; on touch screens it is swiped as usual.
  */
 export function PaidWithCarousel({ items }: { items: PaidWithItem[] }) {
-  const [i, setI] = useState(0);
-  const n = items.length;
-  const cur = items[i];
-  if (!cur) return null;
-  const go = (d: number) => setI((c) => (c + d + n) % n);
-
   return (
-    <div className="paid-with" data-testid="paid-with">
-      <div className="paid-with-stage" key={i} aria-live="polite">
-        <div className="pw-visual">
-          <svg className="pw-ring" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
-            <circle className="pw-track" cx="18" cy="18" r="15.5" pathLength={100} />
-            <circle className="pw-fill" cx="18" cy="18" r="15.5" pathLength={100} strokeDasharray={`${cur.share} 100`} />
-          </svg>
-          <span className="pw-icon">{(cur.method && ICONS[cur.method]) || OTHER_ICON}</span>
-        </div>
-        <div className="pw-text">
-          <strong>{cur.label}</strong>
-          <span className="pw-amount">{cur.valueText}</span>
-          <span className="muted sub">
-            {cur.share}% of spending · {cur.count} expense{cur.count === 1 ? "" : "s"}
-          </span>
-        </div>
-      </div>
-      {n > 1 && (
-        <div className="pw-nav">
-          <button type="button" className="pw-arrow" onClick={() => go(-1)} aria-label="Previous payment method">‹</button>
-          <div className="pw-dots">
-            {items.map((x, idx) => (
-              <button
-                key={`${x.method ?? "none"}-${idx}`}
-                type="button"
-                className={idx === i ? "on" : undefined}
-                onClick={() => setI(idx)}
-                aria-label={`Show ${x.label}`}
-                aria-current={idx === i ? "true" : undefined}
-              />
-            ))}
+    <Slider label="payment method" autoplay>
+      {items.map((x, idx) => (
+        <div key={`${x.method ?? "none"}-${idx}`} className="slide pw-slide" data-testid="paid-with-slide">
+          <div className="pw-row">
+            <span className="pw-icon">{(x.method && ICONS[x.method]) || OTHER_ICON}</span>
+            <div className="pw-text">
+              <strong>{x.label}</strong>
+              <span className="pw-amount">{x.valueText}</span>
+              <span className="muted sub">
+                {x.count} expense{x.count === 1 ? "" : "s"}
+              </span>
+            </div>
           </div>
-          <button type="button" className="pw-arrow" onClick={() => go(1)} aria-label="Next payment method">›</button>
+          {/* <progress> instead of a styled div: the CSP forbids inline style attributes. */}
+          <progress max={100} value={x.share} aria-label={`${x.label}: ${x.share}% of spending`} />
+          <span className="muted sub">{x.share}% of spending this month</span>
         </div>
-      )}
-    </div>
+      ))}
+    </Slider>
   );
 }

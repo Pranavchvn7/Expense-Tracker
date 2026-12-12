@@ -1411,15 +1411,6 @@ progress.share { width: 100%; height: 6px; }
 .rank-main progress { width: 100%; height: 6px; }
 .rank-row .amt { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* Stat tiles: the headline shows first, the detail line fades in after a short pause. */
-.fx-extra { display: grid; gap: 6px; animation: fx-reveal 0.6s ease 2s both; }
-.fx-costs .fx-extra { animation-delay: 2.6s; }
-.fx-profit .fx-extra { animation-delay: 3.2s; }
-.fx-jobs .fx-extra { animation-delay: 3.8s; }
-.fx-owed .fx-extra { animation-delay: 4.4s; }
-.fx-profit .value { animation: fx-pulse 1.2s ease 3s both; }
-@keyframes fx-reveal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes fx-pulse { 0% { opacity: 0.35; transform: scale(0.94); } 60% { opacity: 1; transform: scale(1.03); } 100% { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .fx-extra, .fx-profit .value { animation: none; } }
 /* Chart hover: the whole month or day column highlights and shows its tooltip. */
 .hit-col { fill: transparent; cursor: default; }
 .hit-col:hover { fill: var(--line); fill-opacity: 0.45; }
@@ -1448,27 +1439,14 @@ progress.share { width: 100%; height: 6px; }
 }
 
 .card-foot { display: flex; justify-content: flex-end; padding-top: 14px; }
-.paid-with { display: grid; gap: 14px; justify-items: center; align-content: start; padding: 6px 4px; }
-.paid-with-stage { display: grid; justify-items: center; gap: 10px; text-align: center; animation: pw-in 0.45s ease both; }
-.pw-visual { position: relative; width: 132px; height: 132px; display: grid; place-items: center; }
-.pw-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); animation: pw-in 0.6s ease both; }
-.pw-track, .pw-fill { fill: none; stroke-width: 2.4; }
-.pw-track { stroke: var(--line); }
-.pw-fill { stroke: var(--brand, var(--text)); stroke-linecap: round; }
-.pw-icon { width: 76px; height: 76px; border-radius: 24px; display: grid; place-items: center; background: var(--tile-lav); color: var(--text); animation: pw-pop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.pw-icon svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.pw-text { display: grid; gap: 2px; }
+.pw-slide { display: grid; gap: 10px; }
+.pw-row { display: flex; align-items: center; gap: 14px; }
+.pw-icon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--tile-lav); color: var(--text); flex: none; }
+.pw-icon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pw-text { display: grid; gap: 2px; min-width: 0; }
 .pw-text strong { font-size: 1.05rem; }
 .pw-amount { font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.pw-nav { display: flex; align-items: center; gap: 12px; }
-.pw-arrow { width: 38px; height: 38px; border-radius: 50%; border: 0; padding: 0; background: var(--bg); color: var(--text); font-size: 1.2rem; line-height: 1; cursor: pointer; transition: background-color 0.2s ease, transform 0.2s ease; }
-.pw-arrow:hover { background: var(--raised); transform: scale(1.06); }
-.pw-dots { display: flex; gap: 6px; align-items: center; }
-.pw-dots button { width: 8px; height: 8px; border-radius: 999px; border: 0; padding: 0; background: var(--line); cursor: pointer; transition: width 0.3s ease, background-color 0.3s ease; }
-.pw-dots button.on { width: 22px; background: var(--brand, var(--text)); }
-@keyframes pw-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes pw-pop { from { opacity: 0; transform: scale(0.7) rotate(-8deg); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .paid-with-stage, .pw-icon, .pw-ring { animation: none; } }
+.pw-slide > progress { width: 100%; }
 
 /* v0.8.8 Debts: clearer payment rows */
 .pay-main { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; }
@@ -1527,6 +1505,45 @@ table.responsive td .tag, table.responsive td .name-btn { white-space: nowrap; }
 .source-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .source-value { animation: source-in 0.45s ease both; }
 @keyframes source-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Dashboard motion: sections rise in one after another, lines draw in, bars grow, the donut turns in. */
+@keyframes dash-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes line-draw { to { stroke-dashoffset: 0; } }
+@keyframes area-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bar-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes donut-in { from { opacity: 0; transform: rotate(-140deg) scale(0.85); } to { opacity: 1; transform: none; } }
+.dash > * { animation: dash-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.dash > :nth-child(2) { animation-delay: 0.05s; }
+.dash > :nth-child(3) { animation-delay: 0.1s; }
+.dash > :nth-child(4) { animation-delay: 0.15s; }
+.dash > :nth-child(5) { animation-delay: 0.2s; }
+.dash > :nth-child(6) { animation-delay: 0.25s; }
+.dash > :nth-child(n + 7) { animation-delay: 0.3s; }
+.dash .areachart .line-income, .dash .areachart .line-spend { stroke-dasharray: 1; stroke-dashoffset: 1; animation: line-draw 1.4s ease-out 0.35s forwards; }
+.dash .areachart .area-fill { animation: area-in 0.9s ease 0.5s both; }
+.dash .areachart .dot-income, .dash .areachart .dot-spend { animation: area-in 0.4s ease 1.2s both; }
+.dash .barchart .bar-day, .dash .barchart .bar-peak { transform-box: fill-box; transform-origin: 50% 100%; animation: bar-grow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both; }
+.dash .donut { animation: donut-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both; }
+@media (prefers-reduced-motion: reduce) {
+  .dash > *, .dash .areachart .area-fill, .dash .areachart .dot-income, .dash .areachart .dot-spend, .dash .barchart .bar-day, .dash .barchart .bar-peak, .dash .donut { animation: none; }
+  .dash .areachart .line-income, .dash .areachart .line-spend { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
+}
+
+/* By category on the dashboard: the chart on the left, the table on the right. */
+.donut-split { display: grid; grid-template-columns: minmax(180px, 230px) minmax(0, 1fr); gap: 28px; align-items: center; }
+.donut-split .donut { width: 100%; height: auto; max-width: 230px; }
+.cat-table { min-width: 0; }
+@media (max-width: 720px) {
+  .donut-split { grid-template-columns: 1fr; justify-items: center; }
+  .donut-split .donut { width: 190px; }
+  .cat-table { width: 100%; }
+}
+
+/* Page loading: a thin bar across the top while the next page's data arrives. */
+.route-bar { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60; background: var(--brand, var(--text)); transform-origin: 0 50%; animation: route-bar 1.1s ease-in-out infinite; }
+@keyframes route-bar { 0% { transform: scaleX(0); opacity: 1; } 70% { transform: scaleX(0.9); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+.route-status { margin: 0 0 12px; color: var(--muted); font-size: 0.9rem; }
+@media (prefers-reduced-motion: reduce) { .route-bar { animation: none; opacity: 0.6; } }
 .source-dots { display: flex; gap: 6px; margin-top: 6px; }
 .source-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: var(--line); cursor: pointer; transition: width 0.25s ease, background 0.25s ease; }
 .source-dots button.on { width: 20px; background: var(--brand); }
