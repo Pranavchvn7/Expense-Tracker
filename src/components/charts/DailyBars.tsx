@@ -41,7 +41,7 @@ export function DailyBars({ daily, month, currency }: { daily: number[]; month: 
         return (
           <g key={i}>
             <rect
-              className={i === peakIndex ? "bar-peak" : "bar-day"}
+              className={`${i === peakIndex ? "bar-peak" : "bar-day"} d${i + 1}`}
               x={PAD.left + slot * i + 1.5}
               y={y(v)}
               width={barW}

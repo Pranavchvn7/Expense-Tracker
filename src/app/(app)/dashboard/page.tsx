@@ -7,6 +7,8 @@ import { CardHead } from "@/components/cards/CardHead";
 import { LargestExpenses } from "@/components/LargestExpenses";
 import { CountUp } from "@/components/CountUp";
 import { CategoryBars } from "@/components/charts/CategoryBars";
+import { DonutChart } from "@/components/charts/DonutChart";
+import { DashReveal } from "@/components/DashReveal";
 import { listGoals } from "@/lib/goal-queries";
 import { monthlyNeeded, percent } from "@/lib/goal-math";
 import { formatMoney, monthLabel } from "@/lib/money";
@@ -183,6 +185,7 @@ export default async function DashboardPage({
 
   return (
     <div className="dash">
+      <DashReveal key={month} />
       <div className="page-head">
         <div>
           <h1 data-testid="greeting">{greeting}, {firstName}</h1>
@@ -307,7 +310,12 @@ export default async function DashboardPage({
               {data.categories.length === 0 ? (
                 <p className="muted">No expenses this month.</p>
               ) : (
-                <CategoryBars items={data.categories} currency={currency} />
+                <div className="cat-split">
+                  <CategoryBars items={data.categories} currency={currency} />
+                  <div className="cat-donut">
+                    <DonutChart items={data.categories} currency={currency} />
+                  </div>
+                </div>
               )}
             </div>
           </div>

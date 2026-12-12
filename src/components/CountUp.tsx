@@ -31,15 +31,37 @@ function CountUpInner({ text, duration }: { text: string; duration: number }) {
     // Start at zero before the first paint, so the final figure never flashes.
     show(0);
     let frame = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / duration);
-      show(target * (1 - Math.pow(1 - p, 3)));
-      if (p < 1) frame = requestAnimationFrame(tick);
-      else el.textContent = text;
+    let started = false;
+    const run = () => {
+      if (started) return;
+      started = true;
+      const start = performance.now();
+      const tick = (now: number) => {
+        const p = Math.min(1, (now - start) / duration);
+        show(target * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) frame = requestAnimationFrame(tick);
+        else el.textContent = text;
+      };
+      frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
+    // Count only once the figure is on screen, so a figure lower down the page counts as you scroll to it.
+    let io: IntersectionObserver | undefined;
+    if ("IntersectionObserver" in window) {
+      io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io?.disconnect();
+            run();
+          }
+        },
+        { threshold: 0.5 },
+      );
+      io.observe(el);
+    } else {
+      run();
+    }
     return () => {
+      io?.disconnect();
       cancelAnimationFrame(frame);
       el.textContent = text;
     };

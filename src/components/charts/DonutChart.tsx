@@ -31,7 +31,7 @@ export function DonutChart({ items, currency }: { items: Item[]; currency: strin
           {slices.map((s, i) => (
             <circle
               key={i}
-              className={`slice ${data[i]?.cls}`}
+              className={`slice ${data[i]?.cls} d${i + 1}`}
               cx="50"
               cy="50"
               r={R}
@@ -47,8 +47,8 @@ export function DonutChart({ items, currency }: { items: Item[]; currency: strin
         <text className="centre-sub" x="50" y="62">{data.length === 1 ? "category" : "categories"}</text>
       </svg>
       <ul className="rows cols-legend limit5 hide-scroll">
-        {data.map((d) => (
-          <li key={d.label}>
+        {data.map((d, i) => (
+          <li key={d.label} className={`d${i + 1}`}>
             <span className="main"><i className={`dot ${d.cls}`} /><span className="nm">{d.label}</span></span>
             <span className="r amt">{formatMoney(d.value, currency)}</span>
             <span className="r muted">{Math.round((d.value / total) * 100)}%</span>
