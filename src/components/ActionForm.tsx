@@ -121,11 +121,14 @@ export function ActionForm({
 
   return (
     // method="post": never fall back to a GET submit if scripts fail to load.
-    <form method="post" onSubmit={onSubmit} className={className} data-testid={testId}>
+    <form method="post" onSubmit={onSubmit} className={className} data-testid={testId} aria-busy={pending || refreshing}>
       {children}
+      {/* Visible while the save and the page refresh run, so a slow save never looks stuck. */}
+      {(pending || refreshing) && <div className="route-bar" aria-hidden="true" />}
       <button type="submit" disabled={pending || refreshing} className={danger ? "btn danger" : "btn"} data-testid={testId ? `${testId}-submit` : undefined}>
         {pending || refreshing ? "Working…" : submitLabel}
       </button>
+      {(pending || refreshing) && <span className="busy-note" role="status">Saving changes…</span>}
       {notice && <p role="status" className="notice" data-testid={testId ? `${testId}-notice` : undefined}>{notice}</p>}
       {error && (
         <p role="alert" className="error" data-testid={testId ? `${testId}-error` : undefined}>

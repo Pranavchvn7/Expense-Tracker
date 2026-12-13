@@ -7,7 +7,6 @@ import { CardHead } from "@/components/cards/CardHead";
 import { LargestExpenses } from "@/components/LargestExpenses";
 import { CountUp } from "@/components/CountUp";
 import { DonutChart } from "@/components/charts/DonutChart";
-import { CategoryBars } from "@/components/charts/CategoryBars";
 import { DashReveal } from "@/components/DashReveal";
 import { listGoals } from "@/lib/goal-queries";
 import { monthlyNeeded, percent } from "@/lib/goal-math";
@@ -288,35 +287,46 @@ export default async function DashboardPage({
 
       {!empty && (
         <>
+          <div className="card panel section" data-testid="cash-flow">
+            <CardHead title="Cash flow">
+              <div className="key">
+                <span><i className="dot income" />Income</span>
+                <span><i className="dot spend" />Spent</span>
+              </div>
+            </CardHead>
+            <div className="cf-totals">
+              <div className="cf-pill income">
+                <span className="muted sub">Income</span>
+                <strong><CountUp text={formatMoney(data.trend.income.reduce((a, b) => a + b, 0), currency)} /></strong>
+              </div>
+              <div className="cf-pill spend">
+                <span className="muted sub">Spent</span>
+                <strong><CountUp text={formatMoney(data.trend.spent.reduce((a, b) => a + b, 0), currency)} /></strong>
+              </div>
+              <div className="cf-pill net">
+                <span className="muted sub">Left over</span>
+                <strong><CountUp text={formatMoney(data.trend.income.reduce((a, b) => a + b, 0) - data.trend.spent.reduce((a, b) => a + b, 0), currency)} /></strong>
+              </div>
+            </div>
+            <div className="card-body"><AreaChart months={data.trend.months} income={data.trend.income} spent={data.trend.spent} currency={currency} /></div>
+          </div>
+
           <div className="grid two section equal">
-            <div className="card panel">
-              <CardHead title="Cash flow">
-                <div className="key">
-                  <span><i className="dot income" />Income</span>
-                  <span><i className="dot spend" />Spent</span>
-                </div>
-              </CardHead>
-              <div className="card-body"><AreaChart months={data.trend.months} income={data.trend.income} spent={data.trend.spent} currency={currency} /></div>
+            <div className="card panel" data-testid="by-category">
+              <CardHead title="By category" />
+              <div className="card-body">
+                {data.categories.length === 0 ? (
+                  <p className="muted">No expenses this month.</p>
+                ) : (
+                  <div className="cat-right">
+                    <DonutChart items={data.categories} currency={currency} />
+                  </div>
+                )}
+              </div>
             </div>
             <div className="card panel">
               <CardHead title="Spending by day" />
               <div className="card-body"><DailyBars daily={data.daily} month={month} currency={currency} /></div>
-            </div>
-          </div>
-
-          <div className="card panel section" data-testid="by-category">
-            <CardHead title="By category" />
-            <div className="card-body">
-              {data.categories.length === 0 ? (
-                <p className="muted">No expenses this month.</p>
-              ) : (
-                <div className="cat-split">
-                  <CategoryBars items={data.categories} currency={currency} />
-                  <div className="cat-right">
-                    <DonutChart items={data.categories} currency={currency} />
-                  </div>
-                </div>
-              )}
             </div>
           </div>
 
