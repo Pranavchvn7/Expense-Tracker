@@ -1552,7 +1552,14 @@ table.responsive td .tag, table.responsive td .name-btn { white-space: nowrap; }
 }
 
 /* By category on the dashboard: the chart on the left, the table on the right. */
-.cat-split { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+.cat-split { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+/* Donut and its data side by side: the donut on the left, the category list on the right. */
+.cat-right .donut-wrap { display: grid; grid-template-columns: minmax(150px, 180px) minmax(0, 1fr); align-items: center; gap: 20px; }
+.cat-right .donut { width: 100%; height: auto; }
+@media (max-width: 720px) {
+  .cat-right .donut-wrap { grid-template-columns: 1fr; justify-items: center; }
+  .cat-right .donut { width: 180px; }
+}
 .cat-bars { min-width: 0; }
 .hbars { width: 100%; height: auto; display: block; overflow: visible; }
 .hbar-label { fill: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; }
@@ -1728,7 +1735,7 @@ table.responsive td .tag, table.responsive td .name-btn { white-space: nowrap; }
 }
 
 /* Services: one service per slide, with its jobs listed in tiles. */
-.svc-slide { display: grid; gap: 10px; min-height: 220px; align-content: start; }
+.svc-slide { display: grid; gap: 10px; align-content: start; }
 .svc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
 .svc-name { font-size: 1.1rem; font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .svc-jobs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
