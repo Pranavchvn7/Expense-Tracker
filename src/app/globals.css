@@ -1749,3 +1749,22 @@ table.responsive td .tag, table.responsive td .name-btn { white-space: nowrap; }
 /* By category on the dashboard: the donut alone, centred and large. */
 .cat-donut-only { display: flex; justify-content: center; padding: 8px 0; }
 .cat-donut-only .donut { width: min(300px, 80vw); height: auto; }
+
+/* Dropdowns: any box that holds an open dropdown rises above the boxes after it (settings sections, cards, modules). */
+:is(details, section, .card, .panel, .module, .module-body, .section, .stack):has(.select.open) { position: relative; z-index: 40; }
+
+/* Shown beside a button while a save and its page refresh run. */
+.busy-note { color: var(--muted); font-size: 0.9rem; }
+
+/* Cash flow: a full-width card with totals above the chart. */
+.cf-totals { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 14px; }
+.cf-pill { display: grid; gap: 2px; min-width: 170px; padding: 10px 16px; border-radius: 16px; background: var(--bg); }
+.cf-pill strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.cf-pill.income strong { color: var(--income); }
+.cf-pill.spend strong { color: var(--spend); }
+.areachart .axis-text { font-size: 12px; }
+.areachart .tag-bg.income { fill: var(--income-soft); }
+.areachart .tag-bg.spend { fill: var(--spend-soft); }
+.areachart .tag-text { font-size: 15px; font-weight: 700; font-family: inherit; font-variant-numeric: tabular-nums; }
+.areachart .tag-text.income { fill: var(--income); }
+.areachart .tag-text.spend { fill: var(--spend); }

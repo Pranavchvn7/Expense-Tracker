@@ -9,6 +9,12 @@
 - Dashboard: new entrance animation. Sections rise in one after another, the cash-flow lines draw in, the daily bars grow up, and the donut turns in. Older dashboard-only animations are removed. Reduced-motion settings turn all of it off.
 - Page loading: navigating between pages shows a thin progress bar and a "Loading your data…" line while the data arrives.
 
+### Changed (round 6)
+- Settings and every other page: a dropdown opened inside a section now sits above the sections below it.
+- Changing work type (and other saves that refresh the page) shows a bar across the top and a "Saving changes…" note while it runs.
+- Dashboard: Cash flow is a full-width card with income, spent and left-over totals above a redesigned chart (smooth lines, dashed gridlines, value tags at the latest month). Reports use the same chart.
+- Dashboard: By category (donut with its list beside it) sits beside Spending by day.
+
 ### Changed (round 5)
 - Slider autoplay now runs on touch screens too. It pauses while a finger is on the slider and resumes a moment after it lifts.
 - By category is back to bars on the left, with the donut and its category list side by side on the right.
