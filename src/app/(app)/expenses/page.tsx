@@ -4,9 +4,11 @@ import { RowMenu } from "@/components/RowMenu";
 import { materializeRecurring } from "@/lib/recurring";
 import { ActionForm } from "@/components/ActionForm";
 import { Pager } from "@/components/Pager";
+import { Select } from "@/components/Select";
 import { SoftForm } from "@/components/SoftForm";
 import { SortHeader } from "@/components/SortHeader";
 import { CategoryTag } from "@/components/CategoryTag";
+import { ExpenseWorkspace, PanelButton, PanelSection, RowSelect, SelectAll, type Panel } from "@/components/expenses/ExpenseWorkspace";
 import { createExpense, deleteExpense, setReconciled } from "@/actions/expenses";
 import { getExpense, listCategories, listExpenses, paymentBreakdown } from "@/lib/queries";
 import { uuid } from "@/lib/validation";
@@ -17,8 +19,7 @@ import { parseListQuery } from "@/lib/validation";
 import { parsePaging, buildHref } from "@/lib/paging";
 import { getUserToday } from "@/lib/preferences";
 import { COST_LABEL } from "@/lib/pay-math";
-import { IconInbox } from "@/components/icons";
-import { Select } from "@/components/Select";
+import { IconFilter, IconInbox, IconSearch } from "@/components/icons";
 
 export default async function ExpensesPage({
   searchParams,
@@ -74,142 +75,169 @@ export default async function ExpensesPage({
   };
   const sortParams = { month, q, categoryId, pm: paymentMethod, rec: reconciled, pp: keep.pp, job: jobId, client: clientFilter };
   const hasFilter = Boolean(q || categoryId || paymentMethod || reconciled);
+  const activeFilters = [categoryId, paymentMethod, reconciled].filter(Boolean).length;
   const clearSearchHref = buildHref("/expenses", { ...keep, q: undefined });
+  const filterKey = [categoryId, paymentMethod, reconciled].join("|");
+  const openToken = copy ? copy.id : openAdd ? "add" : "";
+  const initialPanel: Panel | null = openAdd || copy ? "add" : null;
+  const rowIds = rows.map((r) => r.id);
 
-  return (
-    <>
-      <div className="page-head">
-        <div>
-          <h1>Expenses</h1>
-          <p>{jobId || clientFilter ? "All months" : monthLabel(month)}{totals.length > 0 ? ` · ${totals.map((t) => formatMoney(t._sum.amountMinor ?? 0, t.currency)).join(" · ")}` : ""}</p>
-        </div>
-      </div>
-
-      {(jobId || clientFilter) && (
-        <p className="notice" role="note" data-testid="expense-job-filter">
-          Showing only costs linked to {jobId ? "one job" : "one client's jobs"}, all months.{" "}
-          <Link href="/expenses" data-testid="expense-job-filter-clear">Show all expenses</Link>
+  const addPanel = (
+    // key: a different copied expense remounts this, so it starts again from the copied values.
+    <ActionForm key={copy?.id ?? "new"} action={createExpense} testId="create-expense" offlineKind="expense" submitLabel="Add expense" className="stack" resetOnSuccess successHref={copy ? "/expenses" : undefined}>
+      {copy && (
+        <p className="notice" role="note">
+          Copied from “{copy.description}”. Change anything you like, then add it.{" "}
+          <Link href="/expenses?add=1#add-expense" data-testid="copy-cancel">Clear</Link>
         </p>
       )}
-
-      {/* key: a different copied expense remounts this, so it opens again even if it was collapsed by hand. */}
-      <details key={copy?.id ?? "new"} id="add-expense" className="add" open={openAdd || Boolean(copy)}>
-        <summary>Add an expense</summary>
-        <div className="body">
-          <ActionForm key={copy?.id ?? "new"} action={createExpense} testId="create-expense" offlineKind="expense" submitLabel="Add expense" className="stack" resetOnSuccess successHref={copy ? "/expenses" : undefined}>
-            {copy && (
-              <p className="notice" role="note">
-                Copied from “{copy.description}”. Change anything you like, then add it.{" "}
-                <Link href="/expenses?add=1#add-expense" data-testid="copy-cancel">Clear</Link>
-              </p>
-            )}
-            <div className="row">
-              <label>Amount
-                <input name="amount" defaultValue={copy ? (copy.amountMinor / 100).toFixed(2) : undefined} inputMode="decimal" pattern="\d{1,9}(\.\d{1,2})?" placeholder="0.00" required />
-              </label>
-              <label>Date
-                <input name="spentOn" type="date" defaultValue={today.iso} max={today.iso} required />
-              </label>
-            </div>
-            <label>Description
-              <input name="description" defaultValue={copy?.description} maxLength={120} required />
-            </label>
-            <div className="row">
-              <label>Category
-                <Select name="categoryId" defaultValue={copy?.categoryId ?? ""}>
-                  <option value="">Uncategorised</option>
-                  {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                </Select>
-              </label>
-              <label>Paid with
-              <Select name="paymentMethod" defaultValue={copy?.paymentMethod ?? ""}>
-                <option value="">Not set</option>
-                {PAYMENT_METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-              </Select>
-            </label>
-            </div>
-            <label>Note (optional)
-              <textarea name="note" defaultValue={copy?.note ?? ""} maxLength={500} rows={2} />
-            </label>
-          </ActionForm>
-        </div>
-      </details>
-
-      {byMethod.size > 0 && (
-        <CollapsibleCard title="Paid with" defaultOpen={false}>
-          <p className="muted">Tick expenses as matched when you have found them on your bank or card statement; what is left is not matched yet.</p>
-          <div className="method-grid">
-            {[...byMethod.entries()].map(([key, v]) => (
-              <Link
-                key={key}
-                className="method-card"
-                href={buildHref("/expenses", { month, pm: key === "NONE" ? undefined : key })}
-              >
-                <strong>{key === "NONE" ? "Not set" : paymentLabel(key)}</strong>
-                <span className="amt">{formatMoney(v.total, currency)}</span>
-                <span className="muted">{v.count} expense{v.count === 1 ? "" : "s"}{v.open > 0 ? ` · ${formatMoney(v.open, currency)} not matched` : " · all matched"}</span>
-              </Link>
-            ))}
-          </div>
-        </CollapsibleCard>
-      )}
-
-      {/* Filters only (no credentials). SoftForm updates just the records grid, not the whole page. */}
-      <SoftForm
-        key={[month, q, categoryId, paymentMethod, reconciled].join("|")}
-        className="card row filters"
-        action="/expenses"
-        busyId="records"
-        label="Filter expenses"
-      >
-        <label>Month<input type="month" name="month" defaultValue={month} max={today.month} /></label>
-        <label>Search
-          <span className="search">
-            <input type="search" name="q" maxLength={60} defaultValue={q ?? ""} placeholder="Description or note" />
-            {q && (
-              <Link className="clear" href={clearSearchHref} aria-label="Clear search" title="Clear search">×</Link>
-            )}
-          </span>
+      <div className="row">
+        <label>Amount
+          <input name="amount" defaultValue={copy ? (copy.amountMinor / 100).toFixed(2) : undefined} inputMode="decimal" pattern="\d{1,9}(\.\d{1,2})?" placeholder="0.00" required />
         </label>
+        <label>Date
+          <input name="spentOn" type="date" defaultValue={today.iso} max={today.iso} required />
+        </label>
+      </div>
+      <label>Description
+        <input name="description" defaultValue={copy?.description} maxLength={120} required />
+      </label>
+      <div className="row">
         <label>Category
-          <Select name="categoryId" defaultValue={categoryId ?? ""}>
-            <option value="">All</option>
+          <Select name="categoryId" defaultValue={copy?.categoryId ?? ""}>
+            <option value="">Uncategorised</option>
             {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </Select>
         </label>
         <label>Paid with
-          <Select name="pm" defaultValue={paymentMethod ?? ""}>
-            <option value="">All</option>
+          <Select name="paymentMethod" defaultValue={copy?.paymentMethod ?? ""}>
+            <option value="">Not set</option>
             {PAYMENT_METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
           </Select>
         </label>
-        <label>Statement
-          <Select name="rec" defaultValue={reconciled ?? ""}>
-            <option value="">All</option>
-            <option value="no">Not matched yet</option>
-            <option value="yes">Matched</option>
-          </Select>
-        </label>
-        {keep.sort && <input type="hidden" name="sort" value={keep.sort} />}
-        {keep.dir && <input type="hidden" name="dir" value={keep.dir} />}
-        {keep.pp && <input type="hidden" name="pp" value={keep.pp} />}
-        <button className="btn" type="submit">Apply</button>
-        {hasFilter && (
-          <Link className="btn ghost" href={buildHref("/expenses", { month })}>Reset</Link>
-        )}
-      </SoftForm>
+      </div>
+      <label>Note (optional)
+        <textarea name="note" defaultValue={copy?.note ?? ""} maxLength={500} rows={2} />
+      </label>
+    </ActionForm>
+  );
 
+  const paidPanel = (
+    <>
+      <p className="muted">Tick expenses as matched when you have found them on your bank or card statement; what is left is not matched yet.</p>
+      {byMethod.size === 0 ? (
+        <p className="muted">No expenses this month yet.</p>
+      ) : (
+        <div className="method-grid">
+          {[...byMethod.entries()].map(([key, v]) => (
+            <Link
+              key={key}
+              className="method-card"
+              href={buildHref("/expenses", { month, pm: key === "NONE" ? undefined : key })}
+            >
+              <strong>{key === "NONE" ? "Not set" : paymentLabel(key)}</strong>
+              <span className="amt">{formatMoney(v.total, currency)}</span>
+              <span className="muted">{v.count} expense{v.count === 1 ? "" : "s"}{v.open > 0 ? ` · ${formatMoney(v.open, currency)} not matched` : " · all matched"}</span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </>
+  );
+
+  return (
+    <ExpenseWorkspace
+      title="Expenses"
+      subtitle={`${jobId || clientFilter ? "All months" : monthLabel(month)}${totals.length > 0 ? ` · ${totals.map((t) => formatMoney(t._sum.amountMinor ?? 0, t.currency)).join(" · ")}` : ""}`}
+      openToken={openToken}
+      initialPanel={initialPanel}
+      rowIds={rowIds}
+      addPanel={addPanel}
+      paidPanel={paidPanel}
+      toolbar={
+        <>
+          {(jobId || clientFilter) && (
+            <p className="notice" role="note" data-testid="expense-job-filter">
+              Showing only costs linked to {jobId ? "one job" : "one client's jobs"}, all months.{" "}
+              <Link href="/expenses" data-testid="expense-job-filter-clear">Show all expenses</Link>
+            </p>
+          )}
+          {/* One form for search, month and the filters. SoftForm updates just the records grid, not the whole page. */}
+          <SoftForm
+            key={[month, q, categoryId, paymentMethod, reconciled].join("|")}
+            className="expense-toolbar"
+            action="/expenses"
+            busyId="records"
+            label="Filter expenses"
+          >
+            <label className="expense-search">
+              <span className="sr-only">Search</span>
+              <span className="search">
+                <IconSearch />
+                <input type="search" name="q" maxLength={60} defaultValue={q ?? ""} placeholder="Search expenses" />
+                {q && (
+                  <Link className="clear" href={clearSearchHref} aria-label="Clear search" title="Clear search">×</Link>
+                )}
+              </span>
+            </label>
+            <label className="expense-month">
+              <span className="sr-only">Month</span>
+              <input type="month" name="month" defaultValue={month} max={today.month} />
+            </label>
+            <PanelButton panel="filter" className="btn ghost filter-btn" badge={activeFilters}>
+              <IconFilter />
+              Filter
+            </PanelButton>
+            {keep.sort && <input type="hidden" name="sort" value={keep.sort} />}
+            {keep.dir && <input type="hidden" name="dir" value={keep.dir} />}
+            {keep.pp && <input type="hidden" name="pp" value={keep.pp} />}
+            {keep.job && <input type="hidden" name="job" value={keep.job} />}
+            {keep.client && <input type="hidden" name="client" value={keep.client} />}
+
+            {/* Lives inside the form, so its Select values submit with the search. */}
+            <PanelSection panel="filter">
+              <div className="expense-filter-grid" key={filterKey}>
+                <label>Category
+                  <Select name="categoryId" defaultValue={categoryId ?? ""}>
+                    <option value="">All</option>
+                    {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </Select>
+                </label>
+                <label>Paid with
+                  <Select name="pm" defaultValue={paymentMethod ?? ""}>
+                    <option value="">All</option>
+                    {PAYMENT_METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+                  </Select>
+                </label>
+                <label>Statement
+                  <Select name="rec" defaultValue={reconciled ?? ""}>
+                    <option value="">All</option>
+                    <option value="no">Not matched yet</option>
+                    <option value="yes">Matched</option>
+                  </Select>
+                </label>
+                <div className="expense-filter-actions">
+                  <button className="btn" type="submit">Apply</button>
+                  {hasFilter && <Link className="btn ghost" href={buildHref("/expenses", { month })}>Reset</Link>}
+                </div>
+              </div>
+            </PanelSection>
+          </SoftForm>
+        </>
+      }
+    >
       <CollapsibleCard id="records" className="region" testId="expense-records" title={jobId || clientFilter ? "All months" : monthLabel(month)}>
         {rows.length === 0 ? (
           <div className="empty">
             <IconInbox />
             <strong>No expenses found</strong>
-            <span>Nothing matches this month and filter. Use “Add an expense” above.</span>
+            <span>Nothing matches this month and filter. Use “Add expense” above.</span>
           </div>
         ) : (
           <table className="responsive">
             <thead>
               <tr>
+                <th className="select-cell"><SelectAll /></th>
                 <SortHeader label="Date" column="date" sort={sort} dir={dir} basePath="/expenses" params={sortParams} />
                 <SortHeader label="Description" column="description" sort={sort} dir={dir} basePath="/expenses" params={sortParams} />
                 <SortHeader label="Category" column="category" sort={sort} dir={dir} basePath="/expenses" params={sortParams} />
@@ -221,6 +249,9 @@ export default async function ExpensesPage({
             <tbody>
               {rows.map((e) => (
                 <tr key={e.id} data-testid="expense-row">
+                  <td className="select-cell nolabel">
+                    <RowSelect id={e.id} label={e.description} />
+                  </td>
                   <td data-label="Date">{e.spentOn.toISOString().slice(0, 10)}</td>
                   <td data-label="Description">
                     <span className="name-block">
@@ -269,6 +300,6 @@ export default async function ExpensesPage({
           rowCount={rows.length}
         />
       </CollapsibleCard>
-    </>
+    </ExpenseWorkspace>
   );
 }

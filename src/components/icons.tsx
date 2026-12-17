@@ -225,3 +225,15 @@ export const IconPanel = () => (
     <path d="M9 4v16" />
   </Icon>
 );
+
+export const IconFilter = () => (
+  <Icon>
+    <path d="M4 6h16M7 12h10M10 18h4" />
+  </Icon>
+);
+
+export const IconTrash = () => (
+  <Icon>
+    <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+  </Icon>
+);

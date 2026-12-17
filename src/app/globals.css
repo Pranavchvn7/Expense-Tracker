@@ -1768,3 +1768,36 @@ table.responsive td .tag, table.responsive td .name-btn { white-space: nowrap; }
 .areachart .tag-text { font-size: 15px; font-weight: 700; font-family: inherit; font-variant-numeric: tabular-nums; }
 .areachart .tag-text.income { fill: var(--income); }
 .areachart .tag-text.spend { fill: var(--spend); }
+
+/* Expenses workspace: search and filter toolbar, panels above the list, bulk bar */
+.expense-actions .icon { width: 16px; height: 16px; }
+.expense-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+.expense-toolbar .expense-search { flex: 1 1 260px; min-width: 0; }
+.expense-search .search { position: relative; display: block; }
+.expense-search .search > .icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
+.expense-search input[type="search"] { width: 100%; height: var(--control-h, 40px); padding-left: 38px; padding-right: 36px; }
+.expense-month input { height: var(--control-h, 40px); }
+.filter-btn { height: var(--control-h, 40px); display: inline-flex; align-items: center; gap: 6px; }
+.filter-btn .icon { width: 16px; height: 16px; }
+.btn.is-open, .filter-btn.is-open { box-shadow: inset 0 0 0 1px var(--text); }
+.count-badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center; font-size: 0.72rem; font-weight: 800; background: var(--text); color: var(--bg); }
+.expense-panel { margin-bottom: 16px; padding: 16px 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); animation: panel-in 0.25s ease both; }
+.expense-panel[hidden] { display: none; }
+.expense-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.expense-panel .method-grid { margin-top: 10px; }
+.expense-toolbar .expense-panel { flex: 1 1 100%; margin: 0; }
+.expense-filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end; }
+.expense-filter-grid > label { display: grid; gap: 6px; min-width: 0; }
+.expense-filter-actions { display: flex; gap: 8px; align-items: center; }
+.select-cell { width: 40px; }
+.select-cell input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+.bulk-bar { position: fixed; left: 0; right: 0; bottom: 20px; margin: 0 auto; width: fit-content; max-width: calc(100vw - 24px); z-index: 45; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; padding: 10px 12px; border-radius: 14px; background: var(--text); color: var(--bg); box-shadow: var(--shadow-hover); animation: panel-in 0.2s ease both; }
+.bulk-bar strong { padding: 0 6px; font-size: 0.9rem; }
+.bulk-bar .btn { height: 36px; background: var(--bg); color: var(--text); border-color: transparent; }
+.bulk-bar .btn .icon { width: 16px; height: 16px; }
+.bulk-bar .btn.danger { background: var(--danger); color: #fff; }
+.bulk-bar .btn.ghost { background: transparent; color: var(--bg); }
+.bulk-error { width: 100%; text-align: center; font-size: 0.85rem; }
+@media (max-width: 899px) { .bulk-bar { bottom: calc(76px + env(safe-area-inset-bottom)); } }
+@keyframes panel-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .expense-panel, .bulk-bar { animation: none; } }
