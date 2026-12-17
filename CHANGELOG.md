@@ -2,6 +2,10 @@
 
 ## Unreleased
 ### Changed
+- Expenses: header has Paid with and Add expense (rightmost)
+- Expenses: search box with icon, a month field and a Filter button; the category, paid with and statement filters open in a panel
+- Expenses: Add expense, Paid with and Filter each open a panel above the list; clicking the same button or Close hides it, and Escape closes it
+- Expenses: rows can be ticked; a bar offers Match and Delete for the ticked expenses
 - Dashboard: the "Top clients" card is gone (the Services table stays under the freelance tiles).
 - Dashboard: "Upcoming jobs" only appears when the month on screen has upcoming jobs.
 - Dashboard: "By category" is one full-width card, with the chart on the left and the category table (expenses, amount, share) on the right. The separate "Category detail" card is gone on the dashboard only; Reports keep theirs.
