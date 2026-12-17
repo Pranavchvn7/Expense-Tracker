@@ -1801,3 +1801,57 @@ table.responsive td .tag, table.responsive td .name-btn { white-space: nowrap; }
 @media (max-width: 899px) { .bulk-bar { bottom: calc(76px + env(safe-area-inset-bottom)); } }
 @keyframes panel-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .expense-panel, .bulk-bar { animation: none; } }
+
+/* Expenses grid (0.8.10): compact header, hover-only details, checkboxes, inline edits, dropdown layering */
+table.responsive.expense-table thead th { padding: 6px 8px; line-height: 1.2; }
+.expense-table .row-extra { display: none; }
+.expense-table tbody tr:hover .row-extra, .expense-table tbody tr:focus-within .row-extra { display: inline-flex; }
+@media (hover: none) { .expense-table .row-extra { display: inline-flex; } }
+.cat-cell { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+.select-cell input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none; width: 16px; height: 16px; margin: 0; border: 0; border-radius: 5px;
+  background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); cursor: pointer; display: inline-grid; place-items: center; vertical-align: middle;
+}
+.select-cell input[type="checkbox"]:checked::after { content: ""; width: 4px; height: 8px; border: solid #1d2320; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+.select-cell input[type="checkbox"]:indeterminate::after { content: ""; width: 8px; height: 2px; background: #1d2320; }
+.select-cell input[type="checkbox"]:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+:root[data-theme="dark"] .select-cell input[type="checkbox"] { background: #3a4741; box-shadow: none; }
+:root[data-theme="dark"] .select-cell input[type="checkbox"]:checked { background: #6fd3a6; }
+:root[data-theme="dark"] .select-cell input[type="checkbox"]:checked::after { border-color: #0b1f17; }
+:root[data-theme="dark"] .select-cell input[type="checkbox"]:indeterminate::after { background: #e8f1ec; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .select-cell input[type="checkbox"] { background: #3a4741; box-shadow: none; }
+  :root:not([data-theme="light"]) .select-cell input[type="checkbox"]:checked { background: #6fd3a6; }
+  :root:not([data-theme="light"]) .select-cell input[type="checkbox"]:checked::after { border-color: #0b1f17; }
+  :root:not([data-theme="light"]) .select-cell input[type="checkbox"]:indeterminate::after { background: #e8f1ec; }
+}
+/* Row checkboxes appear when the row is hovered (or focused); ticked ones stay visible. Header one always shows. */
+.expense-table .select-cell input:not(:checked) { opacity: 0; }
+.expense-table tbody tr:hover .select-cell input, .expense-table tbody tr:focus-within .select-cell input, .expense-table .select-cell input:focus-visible { opacity: 1; }
+.expense-table thead .select-cell input[type="checkbox"] { opacity: 1 !important; }
+@media (hover: none) { .expense-table .select-cell input { opacity: 1; } }
+
+.editable { cursor: text; border-radius: 6px; padding: 1px 4px; margin: -1px -4px; }
+.editable:hover { background: var(--raised); }
+.editable.is-saving { opacity: 0.6; }
+.inline-input { width: 100%; min-width: 180px; height: 34px; padding: 0 8px; border-radius: 8px; font: inherit; }
+.inline-select { min-width: 170px; }
+.inline-error { display: block; font-size: 0.8rem; color: var(--bad-fg, #b91c1c); }
+
+/* Filter and add panels sit above the grid. */
+.expense-toolbar { position: relative; z-index: 20; }
+.expense-panel { position: relative; z-index: 20; }
+.expense-panel:has(.select.open) { z-index: 60; }
+.expense-records { overflow: visible; }
+
+/* Modern month switcher: a pill with round arrows (also used by the top-right month nav on other pages). */
+.month-nav { gap: 2px; padding: 3px; border-radius: 999px; background: var(--card); box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+.month-nav button, .month-nav a, .month-nav .nav-btn { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text); cursor: pointer; }
+.month-nav button:hover:not(:disabled), .month-nav a:hover { background: var(--raised); }
+.month-nav button:disabled { opacity: 0.35; cursor: default; }
+.month-nav .current { min-width: 104px; padding: 0 10px; font-size: 0.92rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
+.month-pick { position: relative; display: grid; place-items: center; border-radius: 999px; cursor: pointer; }
+.month-pick:hover { background: var(--raised); }
+.month-pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.month-stepper .icon { width: 16px; height: 16px; }
