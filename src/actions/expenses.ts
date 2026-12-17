@@ -9,7 +9,8 @@ import { notFound, safely, type ActionResult, limitReached } from "@/lib/errors"
 import { getUserCurrency } from "@/lib/preferences";
 import { assertOwnCategory } from "@/lib/ownership";
 import { checkBudgetAlert } from "@/lib/notify";
-import { expenseCreate, expenseUpdate, formToObject, idInput, reconcileInput } from "@/lib/validation";
+import { z } from "zod";
+import { expenseCreate, expenseUpdate, formToObject, idInput, reconcileInput, uuid } from "@/lib/validation";
 
 const MAX_EXPENSES_PER_USER = 50_000;
 
@@ -105,6 +106,42 @@ export async function deleteExpense(fd: FormData): Promise<ActionResult> {
     const { id } = idInput.parse(formToObject(fd));
     const res = await prisma.expense.deleteMany({ where: { id, userId } });
     if (res.count !== 1) throw notFound();
+    revalidatePath("/expenses");
+    revalidatePath("/dashboard");
+    revalidatePath("/jobs", "layout");
+    revalidatePath("/clients", "layout");
+    return undefined;
+  });
+}
+
+// Bulk actions take the selected ids from the same form. Each id list is capped and every
+// query carries userId, so ids that belong to someone else simply match nothing.
+const bulkIds = z.array(uuid).min(1).max(200);
+
+/** Mark many expenses as matched (or not) with one request. */
+export async function bulkSetReconciled(fd: FormData): Promise<ActionResult> {
+  return safely(async () => {
+    const { userId } = await requireSession();
+    await rateLimit(`expense:bulk-reconcile:${userId}`, 30, 60);
+    const ids = bulkIds.parse(fd.getAll("id"));
+    const reconciled = reconcileInput.shape.reconciled.parse(fd.get("reconciled"));
+    await prisma.expense.updateMany({
+      where: { userId, id: { in: ids } },
+      data: { reconciled: reconciled === "1" },
+    });
+    revalidatePath("/expenses");
+    return undefined;
+  });
+}
+
+/** Delete many expenses with one request. */
+export async function bulkDeleteExpenses(fd: FormData): Promise<ActionResult> {
+  return safely(async () => {
+    const { userId } = await requireSession();
+    await rateLimit(`expense:bulk-delete:${userId}`, 20, 60);
+    const ids = bulkIds.parse(fd.getAll("id"));
+    const res = await prisma.expense.deleteMany({ where: { userId, id: { in: ids } } });
+    if (res.count === 0) throw notFound();
     revalidatePath("/expenses");
     revalidatePath("/dashboard");
     revalidatePath("/jobs", "layout");
