@@ -10,7 +10,8 @@ import { getUserCurrency } from "@/lib/preferences";
 import { assertOwnCategory } from "@/lib/ownership";
 import { checkBudgetAlert } from "@/lib/notify";
 import { z } from "zod";
-import { expenseCreate, expenseUpdate, formToObject, idInput, reconcileInput, uuid } from "@/lib/validation";
+import type { Prisma } from "@prisma/client";
+import { expenseCreate, expenseQuickInput, expenseUpdate, formToObject, idInput, reconcileInput, uuid } from "@/lib/validation";
 
 const MAX_EXPENSES_PER_USER = 50_000;
 
@@ -146,6 +147,29 @@ export async function bulkDeleteExpenses(fd: FormData): Promise<ActionResult> {
     revalidatePath("/dashboard");
     revalidatePath("/jobs", "layout");
     revalidatePath("/clients", "layout");
+    return undefined;
+  });
+}
+
+/** Inline edit from the grid: change the description and/or the paid-with method of one expense. */
+export async function quickUpdateExpense(fd: FormData): Promise<ActionResult> {
+  return safely(async () => {
+    const { userId } = await requireSession();
+    await rateLimit(`expense:quick:${userId}`, 120, 60);
+    const raw = formToObject(fd);
+    // An empty method means "Not set". The shared validator treats empty as "not sent", so handle it here.
+    const clearMethod = raw.paymentMethod === "";
+    const input = expenseQuickInput.parse({ ...raw, paymentMethod: clearMethod ? undefined : raw.paymentMethod });
+    const data: Prisma.ExpenseUpdateManyMutationInput = {};
+    if (input.description !== undefined) data.description = input.description;
+    if (clearMethod) data.paymentMethod = null;
+    else if (input.paymentMethod !== undefined) data.paymentMethod = input.paymentMethod;
+    if (Object.keys(data).length === 0) return undefined;
+    // userId in WHERE: another tenant's row can never match.
+    const res = await prisma.expense.updateMany({ where: { id: input.id, userId }, data });
+    if (res.count !== 1) throw notFound();
+    revalidatePath("/expenses");
+    revalidatePath("/dashboard");
     return undefined;
   });
 }

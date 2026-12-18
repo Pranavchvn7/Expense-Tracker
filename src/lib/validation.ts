@@ -96,6 +96,13 @@ export const expenseCreate = expenseInput.extend({ clientRef: optionalUuid });
 
 export const expenseUpdate = expenseInput.extend({ id: uuid });
 
+/** Inline edits from the expenses grid: only the fields that were sent change. */
+export const expenseQuickInput = z.object({
+  id: uuid,
+  description: cleanText(120).optional(),
+  paymentMethod: optionalPayment.optional(),
+});
+
 export const categoryInput = z.object({ name: cleanText(40) });
 
 /** Currency is chosen once in Settings; entry forms never send one. */

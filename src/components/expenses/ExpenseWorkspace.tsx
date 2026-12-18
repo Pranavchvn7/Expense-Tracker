@@ -123,7 +123,15 @@ export function ExpenseWorkspace({
         </div>
       </div>
 
-      {toolbar}
+      {/* Starting a search (typing in it, or submitting) closes whichever panel is open, so results show. */}
+      <div
+        onSubmit={() => setPanel(null)}
+        onChange={(e) => {
+          if ((e.target as HTMLInputElement).name === "q") setPanel(null);
+        }}
+      >
+        {toolbar}
+      </div>
       <PanelSection panel="add">{addPanel}</PanelSection>
       <PanelSection panel="paid">{paidPanel}</PanelSection>
 

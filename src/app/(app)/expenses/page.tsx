@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { CollapsibleCard } from "@/components/cards/CollapsibleCard";
 import { RowMenu } from "@/components/RowMenu";
 import { materializeRecurring } from "@/lib/recurring";
 import { ActionForm } from "@/components/ActionForm";
@@ -9,6 +8,8 @@ import { SoftForm } from "@/components/SoftForm";
 import { SortHeader } from "@/components/SortHeader";
 import { CategoryTag } from "@/components/CategoryTag";
 import { ExpenseWorkspace, PanelButton, PanelSection, RowSelect, SelectAll, type Panel } from "@/components/expenses/ExpenseWorkspace";
+import { EditableDescription, EditablePaidWith } from "@/components/expenses/InlineEdit";
+import { MonthStepper } from "@/components/expenses/MonthStepper";
 import { createExpense, deleteExpense, setReconciled } from "@/actions/expenses";
 import { getExpense, listCategories, listExpenses, paymentBreakdown } from "@/lib/queries";
 import { uuid } from "@/lib/validation";
@@ -174,16 +175,13 @@ export default async function ExpensesPage({
               <span className="sr-only">Search</span>
               <span className="search">
                 <IconSearch />
-                <input type="search" name="q" maxLength={60} defaultValue={q ?? ""} placeholder="Search expenses" />
+                <input type="search" name="q" maxLength={60} defaultValue={q ?? ""} placeholder="Search description or note, then press Enter" />
                 {q && (
                   <Link className="clear" href={clearSearchHref} aria-label="Clear search" title="Clear search">×</Link>
                 )}
               </span>
             </label>
-            <label className="expense-month">
-              <span className="sr-only">Month</span>
-              <input type="month" name="month" defaultValue={month} max={today.month} />
-            </label>
+            <MonthStepper initial={month} max={today.month} />
             <PanelButton panel="filter" className="btn ghost filter-btn" badge={activeFilters}>
               <IconFilter />
               Filter
@@ -226,15 +224,25 @@ export default async function ExpensesPage({
         </>
       }
     >
-      <CollapsibleCard id="records" className="region" testId="expense-records" title={jobId || clientFilter ? "All months" : monthLabel(month)}>
+      <div className="card section region expense-records" id="records" data-testid="expense-records">
         {rows.length === 0 ? (
-          <div className="empty">
+          <div className="empty" data-testid="expense-empty">
             <IconInbox />
-            <strong>No expenses found</strong>
-            <span>Nothing matches this month and filter. Use “Add expense” above.</span>
+            {q ? (
+              <>
+                <strong>No expenses match “{q}”</strong>
+                <span>Try another word, or check the month and filters.</span>
+                <Link className="btn ghost small" href={clearSearchHref}>Clear search</Link>
+              </>
+            ) : (
+              <>
+                <strong>No expenses found</strong>
+                <span>Nothing matches this month and filter. Use “Add expense” above.</span>
+              </>
+            )}
           </div>
         ) : (
-          <table className="responsive">
+          <table className="responsive expense-table">
             <thead>
               <tr>
                 <th className="select-cell"><SelectAll /></th>
@@ -255,17 +263,20 @@ export default async function ExpensesPage({
                   <td data-label="Date">{e.spentOn.toISOString().slice(0, 10)}</td>
                   <td data-label="Description">
                     <span className="name-block">
-                      <span className="name-cell">
-                        <span className="nm">{e.description}</span>
-                        {e.job && e.costKind && <span className="tag" data-testid="cost-kind">{COST_LABEL[e.costKind]}</span>}
-                      </span>
-                      {e.job && <span className="muted note" data-testid="cost-job">Job: <Link href={`/jobs/${e.job.id}`}>{e.job.title}</Link> · {e.job.client.name}</span>}
-                      {e.note && <span className="muted note">{e.note}</span>}
+                      <EditableDescription id={e.id} value={e.description} />
+                      {e.job && <span className="muted note row-extra" data-testid="cost-job">Job: <Link href={`/jobs/${e.job.id}`}>{e.job.title}</Link> · {e.job.client.name}</span>}
+                      {e.note && <span className="muted note row-extra">{e.note}</span>}
                     </span>
                   </td>
-                  <td data-label="Category"><CategoryTag name={e.category?.name} color={e.category?.color} />{e.recurringRuleId && <span className="tag">Recurring</span>}</td>
+                  <td data-label="Category">
+                    <span className="cat-cell">
+                      <CategoryTag name={e.category?.name} color={e.category?.color} />
+                      {e.job && e.costKind && <span className="tag row-extra" data-testid="cost-kind">{COST_LABEL[e.costKind]}</span>}
+                      {e.recurringRuleId && <span className="tag row-extra">Recurring</span>}
+                    </span>
+                  </td>
                   <td data-label="Paid with">
-                    <span>{e.paymentMethod ? paymentLabel(e.paymentMethod) : <span className="muted">—</span>}</span>
+                    <EditablePaidWith id={e.id} value={e.paymentMethod} />
                   </td>
                   <td className="num" data-label="Amount">{formatMoney(e.amountMinor, e.currency)}</td>
                   <td className="nolabel">
@@ -299,7 +310,7 @@ export default async function ExpensesPage({
           hasNext={hasNext}
           rowCount={rows.length}
         />
-      </CollapsibleCard>
+      </div>
     </ExpenseWorkspace>
   );
 }
