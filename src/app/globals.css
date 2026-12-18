@@ -1768,3 +1768,96 @@ table.responsive td .tag, table.responsive td .name-btn { white-space: nowrap; }
 .areachart .tag-text { font-size: 15px; font-weight: 700; font-family: inherit; font-variant-numeric: tabular-nums; }
 .areachart .tag-text.income { fill: var(--income); }
 .areachart .tag-text.spend { fill: var(--spend); }
+
+/* Expenses workspace: search and filter toolbar, panels above the list, bulk bar */
+.expense-actions .icon { width: 16px; height: 16px; }
+.expense-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+.expense-toolbar .expense-search { flex: 1 1 260px; min-width: 0; }
+.expense-search .search { position: relative; display: block; }
+.expense-search .search > .icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
+.expense-search input[type="search"] { width: 100%; height: var(--control-h, 40px); padding-left: 38px; padding-right: 36px; }
+.expense-month input { height: var(--control-h, 40px); }
+.filter-btn { height: var(--control-h, 40px); display: inline-flex; align-items: center; gap: 6px; }
+.filter-btn .icon { width: 16px; height: 16px; }
+.btn.is-open, .filter-btn.is-open { box-shadow: inset 0 0 0 1px var(--text); }
+.count-badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center; font-size: 0.72rem; font-weight: 800; background: var(--text); color: var(--bg); }
+.expense-panel { margin-bottom: 16px; padding: 16px 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); animation: panel-in 0.25s ease both; }
+.expense-panel[hidden] { display: none; }
+.expense-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.expense-panel .method-grid { margin-top: 10px; }
+.expense-toolbar .expense-panel { flex: 1 1 100%; margin: 0; }
+.expense-filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end; }
+.expense-filter-grid > label { display: grid; gap: 6px; min-width: 0; }
+.expense-filter-actions { display: flex; gap: 8px; align-items: center; }
+.select-cell { width: 40px; }
+.bulk-bar { position: fixed; left: 0; right: 0; bottom: 20px; margin: 0 auto; width: fit-content; max-width: calc(100vw - 24px); z-index: 45; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; padding: 10px 12px; border-radius: 14px; background: var(--text); color: var(--bg); box-shadow: var(--shadow-hover); animation: panel-in 0.2s ease both; }
+.bulk-bar strong { padding: 0 6px; font-size: 0.9rem; }
+.bulk-bar .btn { height: 36px; background: var(--bg); color: var(--text); border-color: transparent; }
+.bulk-bar .btn .icon { width: 16px; height: 16px; }
+.bulk-bar .btn.danger { background: var(--danger); color: #fff; }
+.bulk-bar .btn.ghost { background: transparent; color: var(--bg); }
+.bulk-error { width: 100%; text-align: center; font-size: 0.85rem; }
+@media (max-width: 899px) { .bulk-bar { bottom: calc(76px + env(safe-area-inset-bottom)); } }
+@keyframes panel-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .expense-panel, .bulk-bar { animation: none; } }
+
+/* Expenses grid (0.8.10): compact header, hover-only details, checkboxes, inline edits, dropdown layering */
+table.responsive.expense-table thead th { padding: 6px 8px; line-height: 1.2; }
+.expense-table .row-extra { display: none; }
+.expense-table tbody tr:hover .row-extra, .expense-table tbody tr:focus-within .row-extra { display: inline-flex; }
+@media (hover: none) { .expense-table .row-extra { display: inline-flex; } }
+.cat-cell { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+/* Standard checkboxes, same size and colour as elsewhere on the site. */
+.select-cell input[type="checkbox"] { display: block; margin: 0 auto; cursor: pointer; }
+
+/* Row checkboxes appear when the row is hovered (or focused); ticked ones stay visible. Header one always shows. */
+.expense-table .select-cell input:not(:checked) { opacity: 0; }
+.expense-table tbody tr:hover .select-cell input, .expense-table tbody tr:focus-within .select-cell input, .expense-table .select-cell input:focus-visible { opacity: 1; }
+.expense-table thead .select-cell input[type="checkbox"] { opacity: 1 !important; }
+@media (hover: none) { .expense-table .select-cell input { opacity: 1; } }
+
+.editable { cursor: text; border-radius: 6px; padding: 1px 4px; margin: -1px -4px; }
+.editable:hover { background: var(--raised); }
+.editable.is-saving { opacity: 0.6; }
+.inline-input { width: 100%; min-width: 180px; height: 34px; padding: 0 8px; border-radius: 8px; font: inherit; }
+.inline-select { min-width: 170px; }
+.inline-error { display: block; font-size: 0.8rem; color: var(--bad-fg, #b91c1c); }
+
+/* Filter and add panels sit above the grid. */
+.expense-toolbar { position: relative; z-index: 50; }
+.expense-panel { position: relative; z-index: 50; }
+.expense-panel:has(.select.open) { z-index: 70; }
+#records { position: relative; z-index: 1; }
+.expense-records { overflow: visible; }
+
+/* Modern month switcher: a pill with round arrows (also used by the top-right month nav on other pages). */
+.month-nav { gap: 2px; padding: 3px; border-radius: 999px; background: var(--card); box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+.month-nav button, .month-nav a, .month-nav .nav-btn { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text); cursor: pointer; }
+.month-nav button:hover:not(:disabled), .month-nav a:hover { background: var(--raised); }
+.month-nav button:disabled { opacity: 0.35; cursor: default; }
+.month-nav .current { min-width: 104px; padding: 0 10px; font-size: 0.92rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
+.month-pick { position: relative; display: grid; place-items: center; border-radius: 999px; cursor: pointer; }
+.month-pick:hover { background: var(--raised); }
+.month-pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.month-stepper .icon { width: 16px; height: 16px; }
+
+/* Filter dropdowns show every option without a scroll bar. */
+.expense-filter-grid .select-list { max-height: none; overflow: visible; }
+
+/* Columns keep fixed widths, so hover details cannot push the other cells. */
+table.responsive.expense-table { table-layout: fixed; width: 100%; }
+table.responsive.expense-table thead th:nth-child(1) { width: 44px; }
+table.responsive.expense-table thead th:nth-child(2) { width: 118px; }
+table.responsive.expense-table thead th:nth-child(4) { width: 230px; }
+table.responsive.expense-table thead th:nth-child(5) { width: 170px; }
+table.responsive.expense-table thead th:nth-child(6) { width: 120px; }
+table.responsive.expense-table thead th:nth-child(7) { width: 150px; }
+
+/* Header and row checkboxes sit in the same centred column. */
+.expense-table .select-cell { text-align: center; vertical-align: middle; padding-left: 0; padding-right: 0; }
+
+/* Loading bar while a search, filter or month change is fetched. */
+#records[aria-busy="true"]::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--brand, var(--text)), transparent); background-size: 200% 100%; animation: records-load 0.9s linear infinite; z-index: 2; }
+@keyframes records-load { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { #records[aria-busy="true"]::before { animation: none; background: var(--brand, var(--text)); } }

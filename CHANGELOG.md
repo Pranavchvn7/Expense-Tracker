@@ -2,6 +2,20 @@
 
 ## Unreleased
 ### Changed
+- Expenses: filter dropdowns open above the grid and show every option without a scroll bar
+- Expenses: checkboxes are standard size; header and row checkboxes are aligned; rows no longer shift on hover
+- Expenses: a loading bar shows while a search, filter or month change loads
+- Expenses: filter and add panels open above the grid (no longer behind it); starting a search closes them
+- Expenses: the search placeholder says to press Enter; a search with no results names the search and offers Clear search
+- Expenses: the month switcher is a modern pill; changing the month updates the list at once
+- Expenses: the grid header is more compact; the records card is no longer collapsible
+- Expenses: row checkboxes show on hover (header one always shows), white in light mode and visible in dark mode
+- Expenses: job and other details (client, job, note, recurring) show when a row is hovered; the job expense badge sits beside the category
+- Expenses: double-click a description to edit it; double-click Paid with to choose a method in the grid
+- Expenses: header has Paid with and Add expense (rightmost)
+- Expenses: search box with icon, a month field and a Filter button; the category, paid with and statement filters open in a panel
+- Expenses: Add expense, Paid with and Filter each open a panel above the list; clicking the same button or Close hides it, and Escape closes it
+- Expenses: rows can be ticked; a bar offers Match and Delete for the ticked expenses
 - Dashboard: the "Top clients" card is gone (the Services table stays under the freelance tiles).
 - Dashboard: "Upcoming jobs" only appears when the month on screen has upcoming jobs.
 - Dashboard: "By category" is one full-width card, with the chart on the left and the category table (expenses, amount, share) on the right. The separate "Category detail" card is gone on the dashboard only; Reports keep theirs.
