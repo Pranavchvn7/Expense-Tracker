@@ -92,10 +92,12 @@ export async function listExpenses(opts: {
       by: ["currency"],
       where,
       _sum: { amountMinor: true },
+      _count: { _all: true },
     }),
   ]);
 
-  return { rows: rows.slice(0, opts.perPage), hasNext: rows.length > opts.perPage, totals };
+  const total = totals.reduce((n, t) => n + (t._count?._all ?? 0), 0);
+  return { rows: rows.slice(0, opts.perPage), hasNext: rows.length > opts.perPage, totals, total };
 }
 
 export async function getExpense(id: string) {

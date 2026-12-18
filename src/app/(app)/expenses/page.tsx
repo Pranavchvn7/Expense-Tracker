@@ -41,11 +41,14 @@ export default async function ExpensesPage({
   const rawClient = Array.isArray(sp.client) ? sp.client[0] : sp.client;
   const clientParsed = uuid.safeParse(rawClient);
   const clientFilter = clientParsed.success && !jobId ? clientParsed.data : undefined;
-  const copy = fromId.success ? await getExpense(fromId.data) : null;
-  // Create anything that fell due since the last visit before reading the data.
-  await materializeRecurring();
-  const currency = await getUserCurrency();
-  const [{ rows, hasNext, totals }, cats, methods] = await Promise.all([
+  // Searches and filters skip the recurring check (it runs on normal page loads), and the
+  // independent lookups run together, so a search returns sooner.
+  if (!q) await materializeRecurring();
+  const [copy, currency] = await Promise.all([
+    fromId.success ? getExpense(fromId.data) : Promise.resolve(null),
+    getUserCurrency(),
+  ]);
+  const [{ rows, hasNext, totals, total }, cats, methods] = await Promise.all([
     listExpenses({ month, q, categoryId, page, perPage, sort, dir, paymentMethod, reconciled, jobId, clientId: clientFilter }),
     listCategories(),
     paymentBreakdown(month, currency),
@@ -302,14 +305,17 @@ export default async function ExpensesPage({
             </tbody>
           </table>
         )}
-        <Pager
+        <div className="expense-footer">
+          <span className="expense-total" data-testid="expense-total">Total {total} items</span>
+          <Pager
           basePath="/expenses"
           params={{ month, q, categoryId, pm: paymentMethod, rec: reconciled, sort: keep.sort, dir: keep.dir, job: jobId, client: clientFilter }}
           page={page}
           perPage={perPage}
           hasNext={hasNext}
           rowCount={rows.length}
-        />
+          />
+        </div>
       </div>
     </ExpenseWorkspace>
   );
