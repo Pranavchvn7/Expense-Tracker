@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Changed
+- Expenses: filter dropdowns open above the grid and show every option without a scroll bar
+- Expenses: checkboxes are standard size; header and row checkboxes are aligned; rows no longer shift on hover
+- Expenses: a loading bar shows while a search, filter or month change loads
 - Expenses: filter and add panels open above the grid (no longer behind it); starting a search closes them
 - Expenses: the search placeholder says to press Enter; a search with no results names the search and offers Clear search
 - Expenses: the month switcher is a modern pill; changing the month updates the list at once
