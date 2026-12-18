@@ -10,6 +10,7 @@ import { getUserCurrency } from "@/lib/preferences";
 import { assertOwnCategory } from "@/lib/ownership";
 import { checkBudgetAlert } from "@/lib/notify";
 import { z } from "zod";
+import type { Prisma } from "@prisma/client";
 import { expenseCreate, expenseQuickInput, expenseUpdate, formToObject, idInput, reconcileInput, uuid } from "@/lib/validation";
 
 const MAX_EXPENSES_PER_USER = 50_000;
@@ -159,7 +160,7 @@ export async function quickUpdateExpense(fd: FormData): Promise<ActionResult> {
     // An empty method means "Not set". The shared validator treats empty as "not sent", so handle it here.
     const clearMethod = raw.paymentMethod === "";
     const input = expenseQuickInput.parse({ ...raw, paymentMethod: clearMethod ? undefined : raw.paymentMethod });
-    const data: { description?: string; paymentMethod?: string | null } = {};
+    const data: Prisma.ExpenseUpdateManyMutationInput = {};
     if (input.description !== undefined) data.description = input.description;
     if (clearMethod) data.paymentMethod = null;
     else if (input.paymentMethod !== undefined) data.paymentMethod = input.paymentMethod;
