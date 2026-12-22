@@ -1948,3 +1948,13 @@ table.responsive.expense-table thead th:nth-child(7) { width: 150px; }
 .expense-records .row-menu-panel .btn, .expense-records .row-menu-panel a, .expense-records .row-menu-panel button { border: 1px solid var(--line); box-sizing: border-box; }
 .expense-records .row-menu-panel form { display: block; }
 .expense-records .row-menu-panel form .btn, .expense-records .row-menu-panel form button { width: 100%; }
+
+/* Expenses grid fixes (0.8.14): floating filter lists, checkbox alignment, no borders on inline edits */
+.select-list-fixed { position: fixed; top: 0; left: 0; right: auto; width: auto; z-index: 1000; max-height: 280px; overflow-y: auto; }
+
+.expense-records table.expense-table .select-cell { vertical-align: middle; text-align: center; padding: 0; }
+.expense-records table.expense-table .select-cell input[type="checkbox"] { display: block; margin: 0 auto; position: relative; top: 0; box-sizing: border-box; width: 18px; height: 18px; border: 1.5px solid #6b6b70; border-radius: 3px; }
+.expense-records table.expense-table .select-cell input[type="checkbox"]:checked, .expense-records table.expense-table .select-cell input[type="checkbox"]:indeterminate { background: #7ca4bb; border-color: #7ca4bb; }
+.expense-records table.expense-table .select-cell input[type="checkbox"]:checked::after { margin-top: -2px; }
+
+.expense-records .inline-input, .expense-records .inline-select .select-btn { border: 0; box-shadow: none; outline: none; background: var(--eg-head, transparent); }
