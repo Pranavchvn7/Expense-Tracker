@@ -1861,3 +1861,29 @@ table.responsive.expense-table thead th:nth-child(7) { width: 150px; }
 #records[aria-busy="true"]::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--brand, var(--text)), transparent); background-size: 200% 100%; animation: records-load 0.9s linear infinite; z-index: 2; }
 @keyframes records-load { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { #records[aria-busy="true"]::before { animation: none; background: var(--brand, var(--text)); } }
+
+/* Expenses grid: reference look and in-flow dropdowns (0.8.11) */
+:root[data-theme="dark"] .expense-records {
+  --eg-bg: #1e1e1e; --eg-head: #262626; --eg-fg: #d0d0d0; --eg-line: #3a3a3e; --eg-sub: rgba(208, 208, 208, 0.5);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .expense-records {
+    --eg-bg: #1e1e1e; --eg-head: #262626; --eg-fg: #d0d0d0; --eg-line: #3a3a3e; --eg-sub: rgba(208, 208, 208, 0.5);
+  }
+}
+.expense-records { border-radius: 8px; overflow: hidden; background: var(--eg-bg, transparent); }
+.expense-records table.expense-table th {
+  height: 46px; padding: 0 16px; font-size: 14px; font-weight: 600;
+  background: var(--eg-head, transparent); color: var(--eg-fg, inherit); border-bottom: 1px solid var(--eg-line, transparent);
+}
+.expense-records table.expense-table td {
+  height: 60px; padding: 0 16px; font-size: 14px;
+  color: var(--eg-fg, inherit); border-bottom: 1px solid var(--eg-line, transparent);
+}
+.expense-records table.expense-table tbody tr:hover td { background: var(--eg-head, transparent); }
+.expense-footer {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 16px;
+  padding: 8px 16px; border-top: 1px solid var(--eg-line, transparent); color: var(--eg-fg, inherit);
+}
+.expense-total { margin-right: auto; font-size: 14px; color: var(--eg-sub, inherit); }
+.expense-panel .select-list { position: static; box-shadow: none; margin-top: 6px; }
