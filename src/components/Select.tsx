@@ -112,12 +112,21 @@ export function Select({
     list.style.top = `${r.bottom + 6}px`;
     list.style.left = `${r.left}px`;
     list.style.width = `${r.width}px`;
-    const close = () => setOpen(false);
-    window.addEventListener("scroll", close, true);
-    window.addEventListener("resize", close);
+    // Follow the button while the page scrolls, instead of closing the list.
+    const follow = () => {
+      const b = btnRef.current;
+      const l = listRef.current;
+      if (!b || !l) return;
+      const rr = b.getBoundingClientRect();
+      l.style.top = `${rr.bottom + 6}px`;
+      l.style.left = `${rr.left}px`;
+      l.style.width = `${rr.width}px`;
+    };
+    window.addEventListener("scroll", follow, true);
+    window.addEventListener("resize", follow);
     return () => {
-      window.removeEventListener("scroll", close, true);
-      window.removeEventListener("resize", close);
+      window.removeEventListener("scroll", follow, true);
+      window.removeEventListener("resize", follow);
     };
   }, [open, portal]);
 

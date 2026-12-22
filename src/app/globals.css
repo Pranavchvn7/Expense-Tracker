@@ -1958,3 +1958,31 @@ table.responsive.expense-table thead th:nth-child(7) { width: 150px; }
 .expense-records table.expense-table .select-cell input[type="checkbox"]:checked::after { margin-top: -2px; }
 
 .expense-records .inline-input, .expense-records .inline-select .select-btn { border: 0; box-shadow: none; outline: none; background: var(--eg-head, transparent); }
+
+/* Expenses grid (0.8.15): plain rows like the reference, page-coloured grid, visible header in both themes */
+.select-list { scrollbar-width: none; -ms-overflow-style: none; }
+.select-list::-webkit-scrollbar { display: none; }
+
+.expense-records { background: transparent; border: 0; box-shadow: none; }
+.expense-records table.expense-table th { background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); border-bottom: 0; height: 40px; }
+.expense-records table.expense-table thead th:first-child { border-radius: 8px 0 0 8px; }
+.expense-records table.expense-table thead th:last-child { border-radius: 0 8px 8px 0; }
+.expense-records table.expense-table td { background: transparent; height: 46px; color: var(--text); font-size: 14px; border-bottom: 1px solid color-mix(in srgb, var(--text) 10%, transparent); }
+.expense-records table.expense-table tbody tr:hover td { background: color-mix(in srgb, var(--text) 4%, transparent); }
+.expense-records table.expense-table td:nth-child(3) .nm { font-weight: 400; }
+
+.expense-records table.expense-table td:nth-child(3) .name-block { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; min-width: 0; }
+
+.expense-records table.expense-table .select-cell input[type="checkbox"] { width: 14px; height: 14px; border-width: 1px; border-radius: 3px; background: transparent; border-color: color-mix(in srgb, var(--text) 35%, transparent); }
+.expense-records table.expense-table .select-cell input[type="checkbox"]:checked, .expense-records table.expense-table .select-cell input[type="checkbox"]:indeterminate { background: #7ca4bb; border-color: #7ca4bb; }
+.expense-records table.expense-table .select-cell input[type="checkbox"]:checked::after { width: 4px; height: 8px; margin-top: -2px; border-width: 0 1.5px 1.5px 0; }
+.expense-records table.expense-table .select-cell input[type="checkbox"]:indeterminate::after { width: 6px; height: 1.5px; }
+
+@media (min-width: 900px) {
+  .expense-records table.expense-table th:nth-child(1), .expense-records table.expense-table td:nth-child(1) { width: 48px; }
+  .expense-records table.expense-table th:nth-child(2), .expense-records table.expense-table td:nth-child(2) { width: 112px; }
+  .expense-records table.expense-table th:nth-child(4), .expense-records table.expense-table td:nth-child(4) { width: 170px; }
+  .expense-records table.expense-table th:nth-child(5), .expense-records table.expense-table td:nth-child(5) { width: 150px; }
+  .expense-records table.expense-table th:nth-child(6), .expense-records table.expense-table td:nth-child(6) { width: 120px; }
+  .expense-records table.expense-table th:nth-child(7), .expense-records table.expense-table td:nth-child(7) { width: 56px; }
+}
