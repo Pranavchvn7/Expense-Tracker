@@ -201,19 +201,19 @@ export default async function ExpensesPage({
             <PanelSection panel="filter">
               <div className="expense-filter-grid" key={filterKey}>
                 <label>Category
-                  <Select name="categoryId" defaultValue={categoryId ?? ""}>
+                  <Select name="categoryId" defaultValue={categoryId ?? ""} portal>
                     <option value="">All</option>
                     {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </Select>
                 </label>
                 <label>Paid with
-                  <Select name="pm" defaultValue={paymentMethod ?? ""}>
+                  <Select name="pm" defaultValue={paymentMethod ?? ""} portal>
                     <option value="">All</option>
                     {PAYMENT_METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
                   </Select>
                 </label>
                 <label>Statement
-                  <Select name="rec" defaultValue={reconciled ?? ""}>
+                  <Select name="rec" defaultValue={reconciled ?? ""} portal>
                     <option value="">All</option>
                     <option value="no">Not matched yet</option>
                     <option value="yes">Matched</option>
