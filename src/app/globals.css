@@ -1828,7 +1828,7 @@ table.responsive.expense-table thead th { padding: 6px 8px; line-height: 1.2; }
 .expense-toolbar { position: relative; z-index: 50; }
 .expense-panel { position: relative; z-index: 50; }
 .expense-panel:has(.select.open) { z-index: 70; }
-#records { position: relative; z-index: 1; }
+#records { position: relative; }
 .expense-records { overflow: visible; }
 
 /* Modern month switcher: a pill with round arrows (also used by the top-right month nav on other pages). */
@@ -1886,4 +1886,19 @@ table.responsive.expense-table thead th:nth-child(7) { width: 150px; }
   padding: 8px 16px; border-top: 1px solid var(--eg-line, transparent); color: var(--eg-fg, inherit);
 }
 .expense-total { margin-right: auto; font-size: 14px; color: var(--eg-sub, inherit); }
-.expense-panel .select-list { position: static; box-shadow: none; margin-top: 6px; }
+.expense-footer { position: relative; }
+.expense-footer .select-list { top: auto; bottom: calc(100% + 6px); }
+
+/* Row menu: one border style for every row, same on hover and open. */
+.row-menu > summary, .row-menu[open] > summary { background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+.row-menu > summary:hover { background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* Custom checkbox used in the expenses grid. Same size and look for the header and every row. */
+.expense-table .select-cell input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin: 0 auto; padding: 0;
+  border: 1.5px solid #7ca4bb; border-radius: 5px; background: transparent; box-shadow: none;
+  display: grid; place-content: center; cursor: pointer;
+}
+.expense-table .select-cell input[type="checkbox"]:checked, .expense-table .select-cell input[type="checkbox"]:indeterminate { background: #7ca4bb; }
+.expense-table .select-cell input[type="checkbox"]:checked::after { content: ""; width: 5px; height: 9px; margin-top: -2px; border: solid #1e1e1e; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.expense-table .select-cell input[type="checkbox"]:indeterminate::after { content: ""; width: 8px; height: 2px; background: #1e1e1e; }
