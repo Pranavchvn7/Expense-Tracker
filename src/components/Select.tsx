@@ -5,17 +5,23 @@ import {
   isValidElement,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 
 /**
  * A custom listbox that stands in for <select>. It takes the same <option> children, renders a
  * hidden input with `name` so forms submit exactly what a native select would, and keeps the
  * keyboard model of a listbox (arrows, Home, End, Enter, Escape). `onChange` gets an event-like
  * object with `target.value`, so existing handlers keep working.
+ *
+ * `portal` draws the open list on document.body, placed under the button. Use it where the list
+ * must float over a grid or a card that would otherwise paint on top of it. The list closes on
+ * scroll or resize, because it does not move with the page.
  */
 
 type Opt = { value: string; label: string; disabled: boolean };
@@ -50,6 +56,7 @@ export function Select({
   id,
   className,
   children,
+  portal,
   "aria-label": ariaLabel,
   "data-testid": testId,
 }: {
@@ -62,6 +69,7 @@ export function Select({
   id?: string;
   className?: string;
   children: ReactNode;
+  portal?: boolean;
   "aria-label"?: string;
   "data-testid"?: string;
 }) {
@@ -79,11 +87,12 @@ export function Select({
   const selected = options.find((o) => o.value === current);
   const shown = selected?.label ?? options[0]?.label ?? "";
 
-  // Close on a press outside, and move focus into the list when it opens.
+  // Close on a press outside (the portal list counts as inside), and move focus into the list when it opens.
   useEffect(() => {
     if (!open) return;
     function onPress(e: MouseEvent) {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+      const t = e.target as Node;
+      if (!rootRef.current?.contains(t) && !listRef.current?.contains(t)) setOpen(false);
     }
     document.addEventListener("mousedown", onPress);
     return () => document.removeEventListener("mousedown", onPress);
@@ -92,6 +101,25 @@ export function Select({
   useEffect(() => {
     if (open) listRef.current?.focus();
   }, [open]);
+
+  // Portal lists are placed under the button with direct DOM style changes (CSP-safe, no style attribute).
+  useLayoutEffect(() => {
+    if (!open || !portal) return;
+    const btn = btnRef.current;
+    const list = listRef.current;
+    if (!btn || !list) return;
+    const r = btn.getBoundingClientRect();
+    list.style.top = `${r.bottom + 6}px`;
+    list.style.left = `${r.left}px`;
+    list.style.width = `${r.width}px`;
+    const close = () => setOpen(false);
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    return () => {
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
+    };
+  }, [open, portal]);
 
   function openList() {
     if (disabled) return;
@@ -136,6 +164,37 @@ export function Select({
     else if (e.key === "Tab") { setOpen(false); }
   }
 
+  const list = open ? (
+    <ul
+      ref={listRef}
+      id={`${uid}-list`}
+      role="listbox"
+      tabIndex={-1}
+      className={portal ? "select-list select-list-fixed" : "select-list"}
+      aria-activedescendant={`${uid}-${active}`}
+      aria-label={ariaLabel}
+      onKeyDown={onKeyDown}
+    >
+      {options.map((o, i) => (
+        <li
+          key={`${o.value}-${i}`}
+          id={`${uid}-${i}`}
+          role="option"
+          aria-selected={o.value === current}
+          aria-disabled={o.disabled || undefined}
+          className={`select-opt${o.value === current ? " on" : ""}${i === active ? " active" : ""}${o.disabled ? " dis" : ""}`}
+          onMouseEnter={() => !o.disabled && setActive(i)}
+          onMouseDown={(e) => {
+            e.preventDefault();
+            pick(i);
+          }}
+        >
+          {o.label}
+        </li>
+      ))}
+    </ul>
+  ) : null;
+
   return (
     <div className={`select${open ? " open" : ""}${className ? ` ${className}` : ""}`} ref={rootRef} data-testid={testId}>
       {name && <input type="hidden" name={name} value={current} />}
@@ -156,36 +215,7 @@ export function Select({
         <span className="select-value">{shown}</span>
         <span className="select-caret" aria-hidden="true" />
       </button>
-      {open && (
-        <ul
-          ref={listRef}
-          id={`${uid}-list`}
-          role="listbox"
-          tabIndex={-1}
-          className="select-list"
-          aria-activedescendant={`${uid}-${active}`}
-          aria-label={ariaLabel}
-          onKeyDown={onKeyDown}
-        >
-          {options.map((o, i) => (
-            <li
-              key={`${o.value}-${i}`}
-              id={`${uid}-${i}`}
-              role="option"
-              aria-selected={o.value === current}
-              aria-disabled={o.disabled || undefined}
-              className={`select-opt${o.value === current ? " on" : ""}${i === active ? " active" : ""}${o.disabled ? " dis" : ""}`}
-              onMouseEnter={() => !o.disabled && setActive(i)}
-              onMouseDown={(e) => {
-                e.preventDefault();
-                pick(i);
-              }}
-            >
-              {o.label}
-            </li>
-          ))}
-        </ul>
-      )}
+      {portal && list && typeof document !== "undefined" ? createPortal(list, document.body) : list}
     </div>
   );
 }
