@@ -267,7 +267,7 @@ export default async function ExpensesPage({
                   <td data-label="Description">
                     <span className="name-block">
                       <EditableDescription id={e.id} value={e.description} />
-                      {e.job && <span className="muted note row-extra" data-testid="cost-job">Job: <Link href={`/jobs/${e.job.id}`}>{e.job.title}</Link> · {e.job.client.name}</span>}
+                      {e.job && <span className="muted note row-extra" data-testid="cost-job">Job: <Link href={`/jobs/${e.job.id}`}>{e.job.title}</Link></span>}
                       {e.note && <span className="muted note row-extra">{e.note}</span>}
                     </span>
                   </td>
