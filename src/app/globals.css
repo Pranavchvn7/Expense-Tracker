@@ -1930,3 +1930,21 @@ table.responsive.expense-table thead th:nth-child(7) { width: 150px; }
 }
 
 .expense-records .inline-input { width: 100%; box-sizing: border-box; min-width: 0; }
+
+/* Expenses grid fixes (0.8.13): 18px checkboxes, no hover overlap, visible filter lists, upward menus for the last rows */
+.expense-records table.expense-table .select-cell input[type="checkbox"] { width: 18px; height: 18px; border-width: 1.5px; border-radius: 5px; }
+.expense-records table.expense-table .select-cell input[type="checkbox"]:checked::after { width: 5px; height: 9px; margin-top: -2px; border-width: 0 2px 2px 0; }
+.expense-records table.expense-table .select-cell input[type="checkbox"]:indeterminate::after { width: 8px; height: 2px; }
+
+.expense-toolbar, .expense-toolbar .expense-panel, .expense-panel, .expense-filter-grid, .expense-filter-grid > label { overflow: visible; }
+
+@media (min-width: 900px) {
+  .expense-records table.expense-table td:nth-child(3) { position: relative; overflow: hidden; }
+  .expense-records table.expense-table td:nth-child(3) .row-extra { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+.expense-records table.expense-table tbody tr:nth-last-child(-n+3) .row-menu-panel { top: auto; bottom: calc(100% + 6px); transform-origin: bottom right; }
+
+.expense-records .row-menu-panel .btn, .expense-records .row-menu-panel a, .expense-records .row-menu-panel button { border: 1px solid var(--line); box-sizing: border-box; }
+.expense-records .row-menu-panel form { display: block; }
+.expense-records .row-menu-panel form .btn, .expense-records .row-menu-panel form button { width: 100%; }
