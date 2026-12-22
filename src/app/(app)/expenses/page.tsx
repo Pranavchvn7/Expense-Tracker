@@ -10,6 +10,7 @@ import { CategoryTag } from "@/components/CategoryTag";
 import { ExpenseWorkspace, PanelButton, PanelSection, RowSelect, SelectAll, type Panel } from "@/components/expenses/ExpenseWorkspace";
 import { EditableDescription, EditablePaidWith } from "@/components/expenses/InlineEdit";
 import { MonthStepper } from "@/components/expenses/MonthStepper";
+import { ExpenseMonthReset } from "@/components/expenses/MonthReset";
 import { createExpense, deleteExpense, setReconciled } from "@/actions/expenses";
 import { getExpense, listCategories, listExpenses, paymentBreakdown } from "@/lib/queries";
 import { uuid } from "@/lib/validation";
@@ -160,6 +161,7 @@ export default async function ExpensesPage({
       paidPanel={paidPanel}
       toolbar={
         <>
+          <ExpenseMonthReset />
           {(jobId || clientFilter) && (
             <p className="notice" role="note" data-testid="expense-job-filter">
               Showing only costs linked to {jobId ? "one job" : "one client's jobs"}, all months.{" "}

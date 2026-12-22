@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { quickUpdateExpense } from "@/actions/expenses";
 import { Select } from "@/components/Select";
@@ -14,6 +14,18 @@ export function EditableDescription({ id, value }: { id: string; value: string }
   const router = useRouter();
   // Stops the blur that follows Enter or Escape from saving a second time.
   const done = useRef(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  // A click anywhere outside the field closes it and saves, the same as leaving the field.
+  useEffect(() => {
+    if (!editing) return;
+    function onDown(e: PointerEvent) {
+      const el = inputRef.current;
+      if (el && !el.contains(e.target as Node)) save(el.value);
+    }
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editing]);
 
   function save(raw: string) {
     done.current = true;
@@ -34,6 +46,7 @@ export function EditableDescription({ id, value }: { id: string; value: string }
   if (editing) {
     return (
       <input
+        ref={inputRef}
         className="inline-input"
         defaultValue={value}
         maxLength={120}
@@ -78,6 +91,16 @@ export function EditablePaidWith({ id, value }: { id: string; value: string | nu
   const [error, setError] = useState<string | null>(null);
   const [, start] = useTransition();
   const router = useRouter();
+  const wrapRef = useRef<HTMLDivElement>(null);
+  // A click outside the list closes it without changing the value.
+  useEffect(() => {
+    if (!editing) return;
+    function onDown(e: PointerEvent) {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setEditing(false);
+    }
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [editing]);
 
   function pick(next: string) {
     setEditing(false);
@@ -96,6 +119,7 @@ export function EditablePaidWith({ id, value }: { id: string; value: string | nu
   if (editing) {
     return (
       <div
+        ref={wrapRef}
         className="inline-select"
         onKeyDown={(e) => {
           if (e.key === "Escape") setEditing(false);

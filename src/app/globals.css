@@ -1871,7 +1871,7 @@ table.responsive.expense-table thead th:nth-child(7) { width: 150px; }
     --eg-bg: #1e1e1e; --eg-head: #262626; --eg-fg: #d0d0d0; --eg-line: #3a3a3e; --eg-sub: rgba(208, 208, 208, 0.5);
   }
 }
-.expense-records { border-radius: 8px; overflow: hidden; background: var(--eg-bg, transparent); }
+.expense-records { border-radius: 8px; background: var(--eg-bg, transparent); }
 .expense-records table.expense-table th {
   height: 46px; padding: 0 16px; font-size: 14px; font-weight: 600;
   background: var(--eg-head, transparent); color: var(--eg-fg, inherit); border-bottom: 1px solid var(--eg-line, transparent);
@@ -1902,3 +1902,31 @@ table.responsive.expense-table thead th:nth-child(7) { width: 150px; }
 .expense-table .select-cell input[type="checkbox"]:checked, .expense-table .select-cell input[type="checkbox"]:indeterminate { background: #7ca4bb; }
 .expense-table .select-cell input[type="checkbox"]:checked::after { content: ""; width: 5px; height: 9px; margin-top: -2px; border: solid #1e1e1e; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .expense-table .select-cell input[type="checkbox"]:indeterminate::after { content: ""; width: 8px; height: 2px; background: #1e1e1e; }
+
+/* Expenses grid fixes (0.8.12): stacking, column widths, checkbox size, row menu */
+.expense-toolbar { position: relative; z-index: 100; }
+.expense-panel:has(.select.open) { z-index: 200; }
+.expense-records { position: relative; z-index: 0; }
+.expense-records .row-menu[open] { z-index: 40; }
+.expense-records .row-menu-panel { border: 1px solid var(--line); }
+.expense-records .row-menu-panel .btn.danger, .expense-records .row-menu-panel .btn.danger:hover { color: var(--text); }
+.expense-records .row-menu-panel .btn.danger:hover { background: var(--bg); }
+
+.expense-records table.expense-table .select-cell input[type="checkbox"] { width: 9px; height: 9px; border-width: 1px; border-radius: 2px; }
+.expense-records table.expense-table .select-cell input[type="checkbox"]:checked::after { width: 3px; height: 5px; margin-top: -1px; border-width: 0 1.5px 1.5px 0; }
+.expense-records table.expense-table .select-cell input[type="checkbox"]:indeterminate::after { width: 5px; height: 1.5px; }
+.expense-records table.expense-table .select-cell input[type="checkbox"]:focus { outline: none; box-shadow: none; }
+.expense-records table.expense-table .select-cell input[type="checkbox"]:focus-visible { outline: 2px solid #7ca4bb; outline-offset: 2px; }
+
+@media (min-width: 900px) {
+  .expense-records table.expense-table th:nth-child(1), .expense-records table.expense-table td:nth-child(1) { width: 52px; }
+  .expense-records table.expense-table th:nth-child(2), .expense-records table.expense-table td:nth-child(2) { width: 124px; }
+  .expense-records table.expense-table th:nth-child(4), .expense-records table.expense-table td:nth-child(4) { width: 200px; }
+  .expense-records table.expense-table th:nth-child(5), .expense-records table.expense-table td:nth-child(5) { width: 180px; }
+  .expense-records table.expense-table th:nth-child(6), .expense-records table.expense-table td:nth-child(6) { width: 130px; }
+  .expense-records table.expense-table th:nth-child(7), .expense-records table.expense-table td:nth-child(7) { width: 64px; }
+  .expense-records table.expense-table td:nth-child(3) { position: relative; }
+  .expense-records table.expense-table td:nth-child(3) .nm { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+.expense-records .inline-input { width: 100%; box-sizing: border-box; min-width: 0; }
